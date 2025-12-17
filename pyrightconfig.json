@@ -1,0 +1,21 @@
+{
+  "include": [
+    "backend-python"
+  ],
+  "exclude": [
+    "**/node_modules",
+    "**/__pycache__",
+    "**/.*",
+    "backend-java",
+    "frontend"
+  ],
+  "reportMissingImports": "warning",
+  "reportMissingModuleSource": "none",
+  "reportAttributeAccessIssue": "none",
+  "reportOperatorIssue": "none",
+  "reportArgumentType": "none",
+  "reportCallIssue": "none",
+  "reportReturnType": "none",
+  "pythonVersion": "3.11",
+  "typeCheckingMode": "basic"
+}

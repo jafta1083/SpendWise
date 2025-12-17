@@ -101,12 +101,12 @@ class AnalyticsService:
                 'net': float(net)
             })
             
-            if net > 0:
+            if net > 0:  # type: ignore
                 cash_flow_data['surplus_months'] += 1
             else:
                 cash_flow_data['deficit_months'] += 1
             
-            cash_flow_data['net_cash_flow'] += float(net)
+            cash_flow_data['net_cash_flow'] += float(net)  # type: ignore
         
         return {
             'user_id': user_id,

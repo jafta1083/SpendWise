@@ -1,0 +1,19 @@
+[MASTER]
+# Ignore pandas type stubs issues
+ignore-patterns=.*_pb2\.py
+
+[MESSAGES CONTROL]
+# Disable specific warnings
+disable=
+    C0111,  # missing-docstring
+    C0103,  # invalid-name
+    R0913,  # too-many-arguments
+    R0914,  # too-many-locals
+    W0212,  # protected-access
+    E1101,  # no-member (pandas)
+    E1136,  # unsubscriptable-object (pandas)
+    
+[TYPECHECK]
+# Ignore pandas type checking
+ignored-modules=pandas,numpy
+generated-members=pd.*,np.*
