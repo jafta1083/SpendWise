@@ -1,0 +1,150 @@
+name: SpendWise CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main, develop ]
+
+jobs:
+  # Java Services Build and Test
+  build-java-services:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: [service-discovery, api-gateway, user-service, spending-service, rewards-service]
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Set up JDK 21
+      uses: actions/setup-java@v3
+      with:
+        java-version: '21'
+        distribution: 'temurin'
+        cache: maven
+    
+    - name: Build with Maven
+      working-directory: ./backend-java/${{ matrix.service }}
+      run: mvn clean package -DskipTests
+    
+    - name: Run Tests
+      working-directory: ./backend-java/${{ matrix.service }}
+      run: mvn test
+    
+    - name: Upload Test Results
+      uses: actions/upload-artifact@v3
+      if: always()
+      with:
+        name: test-results-${{ matrix.service }}
+        path: backend-java/${{ matrix.service }}/target/surefire-reports
+
+  # Python Services Build and Test
+  build-python-services:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        service: [analytics-service, recommendation-engine, health-tracking-service, investment-service]
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Set up Python 3.11
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.11'
+        cache: 'pip'
+    
+    - name: Install Dependencies
+      working-directory: ./backend-python/${{ matrix.service }}
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+    
+    - name: Run Tests
+      working-directory: ./backend-python/${{ matrix.service }}
+      run: |
+        pytest tests/ --cov=services --cov-report=xml
+    
+    - name: Upload Coverage
+      uses: codecov/codecov-action@v3
+      with:
+        files: ./backend-python/${{ matrix.service }}/coverage.xml
+        flags: ${{ matrix.service }}
+
+  # Frontend Build and Test
+  build-frontend:
+    runs-on: ubuntu-latest
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Set up Node.js
+      uses: actions/setup-node@v3
+      with:
+        node-version: '18'
+        cache: 'npm'
+        cache-dependency-path: frontend/package-lock.json
+    
+    - name: Install Dependencies
+      working-directory: ./frontend
+      run: npm ci
+    
+    - name: Build
+      working-directory: ./frontend
+      run: npm run build
+    
+    - name: Upload Build Artifacts
+      uses: actions/upload-artifact@v3
+      with:
+        name: frontend-build
+        path: frontend/dist
+
+  # Docker Build and Push
+  docker-build:
+    needs: [build-java-services, build-python-services, build-frontend]
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Set up Docker Buildx
+      uses: docker/setup-buildx-action@v2
+    
+    - name: Login to Docker Hub
+      uses: docker/login-action@v2
+      with:
+        username: ${{ secrets.DOCKER_HUB_USERNAME }}
+        password: ${{ secrets.DOCKER_HUB_TOKEN }}
+    
+    - name: Build and Push Docker Images
+      run: |
+        docker-compose build
+        docker-compose push
+
+  # Acceptance Tests
+  acceptance-tests:
+    needs: docker-build
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    
+    steps:
+    - uses: actions/checkout@v3
+    
+    - name: Start Services
+      run: docker-compose up -d
+    
+    - name: Wait for Services
+      run: |
+        sleep 60
+        curl --retry 10 --retry-delay 5 --retry-connrefused http://localhost:8080/actuator/health
+    
+    - name: Run Acceptance Tests
+      run: |
+        # Add your acceptance test commands here
+        echo "Running acceptance tests..."
+    
+    - name: Stop Services
+      if: always()
+      run: docker-compose down

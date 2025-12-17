@@ -1,0 +1,48 @@
+# Build directories
+target/
+dist/
+build/
+*.class
+
+# Logs
+*.log
+logs/
+
+# IDEs
+.idea/
+.vscode/
+*.iml
+*.iws
+*.ipr
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Dependencies
+node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Environment
+.env
+.env.local
+.env.production
+
+# Test coverage
+coverage/
+*.coverage
+.coverage.*
+
+# Temporary files
+*.tmp
+*.swp
+*.swo
+
+# Database
+*.db
+*.sqlite
+
+# Docker
+.dockerignore

@@ -1,0 +1,157 @@
+version: '3.8'
+
+services:
+  # Service Discovery
+  service-discovery:
+    build:
+      context: ./backend-java/service-discovery
+      dockerfile: Dockerfile
+    ports:
+      - "8761:8761"
+    networks:
+      - spendwise-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8761/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # API Gateway
+  api-gateway:
+    build:
+      context: ./backend-java/api-gateway
+      dockerfile: Dockerfile
+    ports:
+      - "8080:8080"
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://service-discovery:8761/eureka/
+    depends_on:
+      - service-discovery
+    networks:
+      - spendwise-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # User Service
+  user-service:
+    build:
+      context: ./backend-java/user-service
+      dockerfile: Dockerfile
+    ports:
+      - "8081:8081"
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://service-discovery:8761/eureka/
+    depends_on:
+      - service-discovery
+    networks:
+      - spendwise-network
+
+  # Spending Service
+  spending-service:
+    build:
+      context: ./backend-java/spending-service
+      dockerfile: Dockerfile
+    ports:
+      - "8082:8082"
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://service-discovery:8761/eureka/
+    depends_on:
+      - service-discovery
+    networks:
+      - spendwise-network
+
+  # Rewards Service
+  rewards-service:
+    build:
+      context: ./backend-java/rewards-service
+      dockerfile: Dockerfile
+    ports:
+      - "8083:8083"
+    environment:
+      - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://service-discovery:8761/eureka/
+    depends_on:
+      - service-discovery
+    networks:
+      - spendwise-network
+
+  # Analytics Service (Python)
+  analytics-service:
+    build:
+      context: ./backend-python/analytics-service
+      dockerfile: Dockerfile
+    ports:
+      - "5001:5001"
+    networks:
+      - spendwise-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Recommendation Engine (Python)
+  recommendation-engine:
+    build:
+      context: ./backend-python/recommendation-engine
+      dockerfile: Dockerfile
+    ports:
+      - "5002:5002"
+    networks:
+      - spendwise-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5002/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Health Tracking Service (Python)
+  health-tracking-service:
+    build:
+      context: ./backend-python/health-tracking-service
+      dockerfile: Dockerfile
+    ports:
+      - "5003:5003"
+    networks:
+      - spendwise-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5003/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Investment Service (Python)
+  investment-service:
+    build:
+      context: ./backend-python/investment-service
+      dockerfile: Dockerfile
+    ports:
+      - "5004:5004"
+    networks:
+      - spendwise-network
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5004/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+  # Frontend
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3000:80"
+    depends_on:
+      - api-gateway
+    networks:
+      - spendwise-network
+
+networks:
+  spendwise-network:
+    driver: bridge
+
+volumes:
+  postgres_data:
