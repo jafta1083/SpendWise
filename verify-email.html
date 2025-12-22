@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Your Email - SpendWise</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .verify-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 500px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .verify-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .verify-icon {
+            font-size: 4em;
+            margin-bottom: 15px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .verify-header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .verify-header p {
+            opacity: 0.9;
+            font-size: 1.05em;
+        }
+
+        .verify-content {
+            padding: 40px;
+        }
+
+        .email-display {
+            background: #f3f4f6;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 25px;
+            border-left: 4px solid #667eea;
+        }
+
+        .email-display .label {
+            color: #6b7280;
+            font-size: 0.85em;
+            margin-bottom: 5px;
+        }
+
+        .email-display .email {
+            color: #1f2937;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        .otp-form {
+            margin-bottom: 25px;
+        }
+
+        .otp-inputs {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 25px;
+        }
+
+        .otp-input {
+            width: 60px;
+            height: 60px;
+            font-size: 2em;
+            text-align: center;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+
+        .otp-input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .otp-input.filled {
+            border-color: #10b981;
+            background: #d1fae5;
+        }
+
+        .otp-input.error {
+            border-color: #ef4444;
+            background: #fee2e2;
+            animation: shake 0.3s;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .btn-verify {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-verify:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-verify:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .resend-section {
+            text-align: center;
+            padding-top: 25px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .resend-text {
+            color: #6b7280;
+            margin-bottom: 10px;
+        }
+
+        .btn-resend {
+            background: none;
+            border: none;
+            color: #667eea;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 1em;
+        }
+
+        .btn-resend:hover {
+            text-decoration: underline;
+        }
+
+        .btn-resend:disabled {
+            color: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        .timer {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .alert {
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert.success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #10b981;
+        }
+
+        .alert.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #ef4444;
+        }
+
+        .alert.info {
+            background: #dbeafe;
+            color: #1e40af;
+            border: 1px solid #3b82f6;
+        }
+
+        .simulated-email {
+            background: #fffbeb;
+            border: 2px dashed #f59e0b;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+
+        .simulated-email h3 {
+            color: #92400e;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .simulated-email p {
+            color: #78350f;
+            line-height: 1.6;
+            margin-bottom: 8px;
+        }
+
+        .otp-code {
+            background: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            display: inline-block;
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #667eea;
+            letter-spacing: 5px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="verify-container">
+        <div class="verify-header">
+            <div class="verify-icon">📧</div>
+            <h1>Verify Your Email</h1>
+            <p>We've sent a code to your email</p>
+        </div>
+
+        <div class="verify-content">
+            <div id="alert" class="alert"></div>
+
+            <div class="email-display">
+                <div class="label">Email sent to:</div>
+                <div class="email" id="userEmail"></div>
+            </div>
+
+            <!-- Simulated Email (for demo purposes) -->
+            <div class="simulated-email">
+                <h3>📬 Simulated Email (Demo Mode)</h3>
+                <p><strong>From:</strong> noreply@spendwise.com</p>
+                <p><strong>Subject:</strong> Verify Your SpendWise Account</p>
+                <p>Your verification code is:</p>
+                <div class="otp-code" id="displayOtp"></div>
+                <p style="margin-top: 15px; font-size: 0.9em;">💡 In production, this would be sent to your actual email</p>
+            </div>
+
+            <form id="otpForm" class="otp-form">
+                <div class="otp-inputs">
+                    <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" inputmode="numeric" id="otp1" autocomplete="off">
+                    <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" inputmode="numeric" id="otp2" autocomplete="off">
+                    <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" inputmode="numeric" id="otp3" autocomplete="off">
+                    <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" inputmode="numeric" id="otp4" autocomplete="off">
+                    <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" inputmode="numeric" id="otp5" autocomplete="off">
+                    <input type="text" class="otp-input" maxlength="1" pattern="[0-9]" inputmode="numeric" id="otp6" autocomplete="off">
+                </div>
+
+                <button type="submit" class="btn-verify" id="verifyBtn">Verify Account</button>
+            </form>
+
+            <div class="resend-section">
+                <div class="resend-text">Didn't receive the code?</div>
+                <button class="btn-resend" id="resendBtn" onclick="resendOTP()">
+                    Resend Code <span class="timer" id="timer"></span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let otpCode = '';
+        let resendTimer = 60;
+        let timerInterval;
+
+        // Get user data from URL params
+        const urlParams = new URLSearchParams(window.location.search);
+        const userEmail = urlParams.get('email');
+        const userName = urlParams.get('name');
+
+        if (!userEmail || !userName) {
+            window.location.href = 'register.html';
+        }
+
+        document.getElementById('userEmail').textContent = userEmail;
+
+        // Generate and display OTP
+        function generateOTP() {
+            otpCode = Math.floor(100000 + Math.random() * 900000).toString();
+            document.getElementById('displayOtp').textContent = otpCode;
+            
+            // Store OTP in sessionStorage for verification
+            sessionStorage.setItem('verificationOTP', otpCode);
+            sessionStorage.setItem('otpEmail', userEmail);
+            
+            // Simulate email sending
+            console.log(`Email sent to ${userEmail} with OTP: ${otpCode}`);
+            showAlert('info', '📧 Verification code has been sent to your email!');
+            
+            startResendTimer();
+        }
+
+        // Start resend timer
+        function startResendTimer() {
+            resendTimer = 60;
+            document.getElementById('resendBtn').disabled = true;
+            
+            timerInterval = setInterval(() => {
+                resendTimer--;
+                document.getElementById('timer').textContent = `(${resendTimer}s)`;
+                
+                if (resendTimer <= 0) {
+                    clearInterval(timerInterval);
+                    document.getElementById('timer').textContent = '';
+                    document.getElementById('resendBtn').disabled = false;
+                }
+            }, 1000);
+        }
+
+        // Resend OTP
+        function resendOTP() {
+            generateOTP();
+            clearAllInputs();
+            showAlert('success', '✅ New verification code sent!');
+        }
+
+        // OTP input handling
+        const otpInputs = document.querySelectorAll('.otp-input');
+        
+        otpInputs.forEach((input, index) => {
+            input.addEventListener('input', (e) => {
+                if (e.target.value.match(/[^0-9]/)) {
+                    e.target.value = '';
+                    return;
+                }
+                
+                if (e.target.value) {
+                    e.target.classList.add('filled');
+                    e.target.classList.remove('error');
+                    
+                    // Move to next input
+                    if (index < otpInputs.length - 1) {
+                        otpInputs[index + 1].focus();
+                    }
+                }
+            });
+            
+            input.addEventListener('keydown', (e) => {
+                if (e.key === 'Backspace' && !e.target.value && index > 0) {
+                    otpInputs[index - 1].focus();
+                    otpInputs[index - 1].value = '';
+                    otpInputs[index - 1].classList.remove('filled');
+                }
+            });
+            
+            input.addEventListener('paste', (e) => {
+                e.preventDefault();
+                const pastedData = e.clipboardData.getData('text').trim();
+                
+                if (pastedData.match(/^\d{6}$/)) {
+                    pastedData.split('').forEach((char, i) => {
+                        if (otpInputs[i]) {
+                            otpInputs[i].value = char;
+                            otpInputs[i].classList.add('filled');
+                        }
+                    });
+                    otpInputs[5].focus();
+                }
+            });
+        });
+
+        // Form submission
+        document.getElementById('otpForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const enteredOTP = Array.from(otpInputs).map(input => input.value).join('');
+            
+            if (enteredOTP.length !== 6) {
+                showAlert('error', '❌ Please enter all 6 digits');
+                return;
+            }
+            
+            const correctOTP = sessionStorage.getItem('verificationOTP');
+            
+            if (enteredOTP === correctOTP) {
+                // Mark user as verified
+                const users = JSON.parse(localStorage.getItem('registeredUsers') || '[]');
+                const userIndex = users.findIndex(u => u.email === userEmail);
+                
+                if (userIndex !== -1) {
+                    users[userIndex].verified = true;
+                    users[userIndex].verifiedAt = new Date().toISOString();
+                    localStorage.setItem('registeredUsers', JSON.stringify(users));
+                }
+                
+                showAlert('success', '✅ Email verified successfully! Redirecting...');
+                document.getElementById('verifyBtn').disabled = true;
+                
+                // Clear OTP data
+                sessionStorage.removeItem('verificationOTP');
+                sessionStorage.removeItem('otpEmail');
+                
+                setTimeout(() => {
+                    window.location.href = 'login.html?verified=true&email=' + encodeURIComponent(userEmail);
+                }, 2000);
+            } else {
+                showAlert('error', '❌ Invalid verification code. Please try again.');
+                otpInputs.forEach(input => {
+                    input.classList.add('error');
+                    input.classList.remove('filled');
+                });
+                
+                setTimeout(() => {
+                    clearAllInputs();
+                }, 1000);
+            }
+        });
+
+        function clearAllInputs() {
+            otpInputs.forEach(input => {
+                input.value = '';
+                input.classList.remove('filled', 'error');
+            });
+            otpInputs[0].focus();
+        }
+
+        function showAlert(type, message) {
+            const alert = document.getElementById('alert');
+            alert.className = `alert ${type}`;
+            alert.textContent = message;
+            alert.style.display = 'block';
+            
+            if (type !== 'info') {
+                setTimeout(() => {
+                    alert.style.display = 'none';
+                }, 5000);
+            }
+        }
+
+        // Initialize
+        generateOTP();
+        otpInputs[0].focus();
+    </script>
+</body>
+</html>

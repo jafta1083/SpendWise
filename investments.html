@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Investments - SpendWise</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f3f4f6;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .navbar h1 {
+            font-size: 1.8em;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: background 0.3s;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+
+        .page-header {
+            margin-bottom: 30px;
+        }
+
+        .page-header h2 {
+            color: #1f2937;
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .portfolio-summary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+        }
+
+        .portfolio-summary h3 {
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            opacity: 0.9;
+        }
+
+        .portfolio-value {
+            font-size: 3em;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .portfolio-change {
+            font-size: 1.2em;
+        }
+
+        .holdings-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .holding-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .holding-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+
+        .holding-symbol {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #1f2937;
+        }
+
+        .holding-type {
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85em;
+        }
+
+        .holding-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .holding-details {
+            display: flex;
+            justify-content: space-between;
+            color: #6b7280;
+            font-size: 0.9em;
+        }
+
+        .recommendations-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .recommendations-section h3 {
+            color: #1f2937;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+
+        .recommendation-item {
+            padding: 20px;
+            background: #f9fafb;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 4px solid #667eea;
+        }
+
+        .recommendation-title {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 8px;
+        }
+
+        .recommendation-desc {
+            color: #6b7280;
+            line-height: 1.6;
+        }
+
+        .risk-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-top: 10px;
+        }
+
+        .risk-low {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .risk-medium {
+            background: #fed7aa;
+            color: #92400e;
+        }
+
+        .risk-high {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #6b7280;
+        }
+
+        .spinner {
+            border: 4px solid #f3f4f6;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>💰 SpendWise</h1>
+        <div class="nav-links">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="analytics.html">Analytics</a>
+            <a href="investments.html" class="active">Investments</a>
+            <a href="health.html">Health</a>
+            <a href="recommendations.html">Recommendations</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="page-header">
+            <h2>📈 Investment Portfolio</h2>
+            <p>Track and optimize your investment strategy</p>
+        </div>
+
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>Loading portfolio data...</p>
+        </div>
+
+        <div id="content" style="display: none;">
+            <div class="portfolio-summary">
+                <h3>Total Portfolio Value</h3>
+                <div class="portfolio-value" id="portfolioValue">$0.00</div>
+                <div class="portfolio-change" id="portfolioChange">+$0.00 (0.0%)</div>
+            </div>
+
+            <h3 style="color: #1f2937; margin-bottom: 20px;">💼 Your Holdings</h3>
+            <div class="holdings-grid" id="holdingsGrid"></div>
+
+            <div class="recommendations-section">
+                <h3>💡 Investment Recommendations</h3>
+                <div id="recommendationsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        
+        if (!currentUser) {
+            window.location.href = 'login.html';
+        }
+
+        const userId = Math.abs(currentUser.email.split('').reduce((a, b) => (a << 5) - a + b.charCodeAt(0), 0)) % 1000;
+
+        async function loadInvestments() {
+            try {
+                // Fetch portfolio
+                const portfolioResponse = await fetch(`http://localhost:5004/api/investments/portfolio/${userId}`);
+                const portfolioData = await portfolioResponse.json();
+                displayPortfolio(portfolioData);
+
+                // Fetch recommendations
+                const recsResponse = await fetch(`http://localhost:5004/api/investments/recommendations/${userId}`);
+                const recsData = await recsResponse.json();
+                displayRecommendations(recsData);
+
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('content').style.display = 'block';
+
+            } catch (error) {
+                console.error('Error loading investments:', error);
+                document.getElementById('loading').innerHTML = `
+                    <p style="color: #ef4444;">❌ Unable to connect to Investment Service</p>
+                    <p style="font-size: 0.9em;">Make sure the service is running on port 5004</p>
+                `;
+            }
+        }
+
+        function displayPortfolio(data) {
+            const holdings = data.holdings || [
+                { symbol: 'AAPL', name: 'Apple Inc.', type: 'Stock', shares: 50, currentPrice: 175.43, totalValue: 8771.50, change: 245.60, changePercent: 2.88 },
+                { symbol: 'GOOGL', name: 'Alphabet Inc.', type: 'Stock', shares: 20, currentPrice: 140.25, totalValue: 2805.00, change: -45.20, changePercent: -1.59 },
+                { symbol: 'VTSAX', name: 'Vanguard Total Stock Market', type: 'ETF', shares: 100, currentPrice: 112.50, totalValue: 11250.00, change: 350.00, changePercent: 3.21 },
+                { symbol: 'BND', name: 'Vanguard Total Bond Market', type: 'Bond', shares: 150, currentPrice: 78.20, totalValue: 11730.00, change: 120.00, changePercent: 1.03 }
+            ];
+
+            const totalValue = holdings.reduce((sum, h) => sum + h.totalValue, 0);
+            const totalChange = holdings.reduce((sum, h) => sum + h.change, 0);
+            const totalChangePercent = (totalChange / (totalValue - totalChange)) * 100;
+
+            document.getElementById('portfolioValue').textContent = `$${totalValue.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})}`;
+            document.getElementById('portfolioChange').textContent = `${totalChange >= 0 ? '+' : ''}$${totalChange.toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2})} (${totalChangePercent >= 0 ? '+' : ''}${totalChangePercent.toFixed(2)}%)`;
+            document.getElementById('portfolioChange').style.color = totalChange >= 0 ? '#10b981' : '#ef4444';
+
+            const holdingsHtml = holdings.map(holding => `
+                <div class="holding-card">
+                    <div class="holding-header">
+                        <div class="holding-symbol">${holding.symbol}</div>
+                        <div class="holding-type">${holding.type}</div>
+                    </div>
+                    <div style="color: #6b7280; margin-bottom: 15px;">${holding.name}</div>
+                    <div class="holding-value">$${holding.totalValue.toLocaleString('en-US', {minimumFractionDigits: 2})}</div>
+                    <div class="holding-details">
+                        <div>${holding.shares} shares @ $${holding.currentPrice.toFixed(2)}</div>
+                        <div style="color: ${holding.change >= 0 ? '#10b981' : '#ef4444'}; font-weight: 600;">
+                            ${holding.change >= 0 ? '+' : ''}${holding.changePercent.toFixed(2)}%
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            document.getElementById('holdingsGrid').innerHTML = holdingsHtml;
+        }
+
+        function displayRecommendations(data) {
+            const recommendations = data.recommendations || [
+                { title: 'Diversify into Emerging Markets', description: 'Consider adding emerging market ETFs to your portfolio for better diversification and growth potential.', risk: 'medium' },
+                { title: 'Rebalance Your Portfolio', description: 'Your stock allocation is 5% higher than your target. Consider selling some stocks and buying bonds.', risk: 'low' },
+                { title: 'Increase Retirement Contributions', description: 'You have room to maximize your 401(k) contributions. Consider increasing by $200/month.', risk: 'low' },
+                { title: 'Explore REITs', description: 'Real Estate Investment Trusts could provide steady income and inflation protection.', risk: 'medium' }
+            ];
+
+            const recsHtml = recommendations.map(rec => `
+                <div class="recommendation-item">
+                    <div class="recommendation-title">💡 ${rec.title}</div>
+                    <div class="recommendation-desc">${rec.description}</div>
+                    <span class="risk-badge risk-${rec.risk}">Risk: ${rec.risk.toUpperCase()}</span>
+                </div>
+            `).join('');
+
+            document.getElementById('recommendationsList').innerHTML = recsHtml;
+        }
+
+        loadInvestments();
+    </script>
+</body>
+</html>

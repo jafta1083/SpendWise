@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SpendWise - Sign Up</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .register-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 500px;
+            width: 100%;
+            overflow: hidden;
+        }
+
+        .register-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .register-header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .register-header p {
+            opacity: 0.9;
+            font-size: 1.1em;
+        }
+
+        .register-form {
+            padding: 40px;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #1f2937;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e5e7eb;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-group input.error {
+            border-color: #ef4444;
+        }
+
+        .form-group .error-message {
+            color: #ef4444;
+            font-size: 0.85em;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .form-group input.error + .error-message {
+            display: block;
+        }
+
+        .password-strength {
+            margin-top: 8px;
+            height: 4px;
+            background: #e5e7eb;
+            border-radius: 2px;
+            overflow: hidden;
+            display: none;
+        }
+
+        .password-strength.show {
+            display: block;
+        }
+
+        .password-strength .bar {
+            height: 100%;
+            transition: all 0.3s;
+            background: #ef4444;
+        }
+
+        .password-strength.weak .bar {
+            width: 33%;
+            background: #ef4444;
+        }
+
+        .password-strength.medium .bar {
+            width: 66%;
+            background: #f59e0b;
+        }
+
+        .password-strength.strong .bar {
+            width: 100%;
+            background: #10b981;
+        }
+
+        .password-hint {
+            font-size: 0.85em;
+            color: #6b7280;
+            margin-top: 5px;
+        }
+
+        .btn-register {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .btn-register:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-register:active {
+            transform: translateY(0);
+        }
+
+        .btn-register:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .alert {
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .alert.success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #10b981;
+        }
+
+        .alert.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #ef4444;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 25px;
+            padding-top: 25px;
+            border-top: 1px solid #e5e7eb;
+        }
+
+        .login-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+
+        .terms {
+            font-size: 0.85em;
+            color: #6b7280;
+            margin-top: 15px;
+            line-height: 1.5;
+        }
+
+        .terms input[type="checkbox"] {
+            margin-right: 8px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: start;
+            margin-bottom: 20px;
+        }
+
+        .checkbox-group label {
+            font-weight: normal;
+            cursor: pointer;
+        }
+
+        .btn-google {
+            width: 100%;
+            padding: 12px;
+            background: white;
+            color: #5f6368;
+            border: 2px solid #dadce0;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .btn-google:hover {
+            border-color: #667eea;
+            box-shadow: 0 2px 8px rgba(102, 126, 234, 0.2);
+        }
+
+        .btn-google img {
+            width: 20px;
+            height: 20px;
+        }
+
+        .google-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.6);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .google-modal.show {
+            display: flex;
+        }
+
+        .google-modal-content {
+            background: white;
+            border-radius: 15px;
+            max-width: 450px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .google-header {
+            padding: 25px;
+            border-bottom: 1px solid #e8eaed;
+            text-align: center;
+        }
+
+        .google-logo {
+            font-size: 1.8em;
+            margin-bottom: 15px;
+        }
+
+        .google-header h3 {
+            color: #202124;
+            font-size: 1.4em;
+            margin-bottom: 8px;
+        }
+
+        .google-header p {
+            color: #5f6368;
+            font-size: 0.95em;
+        }
+
+        .google-accounts {
+            padding: 20px;
+        }
+
+        .google-account {
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            border: 2px solid transparent;
+        }
+
+        .google-account:hover {
+            background: #f8f9fa;
+            border-color: #667eea;
+        }
+
+        .google-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+
+        .google-account-info {
+            flex: 1;
+        }
+
+        .google-account-name {
+            color: #202124;
+            font-weight: 600;
+            margin-bottom: 3px;
+        }
+
+        .google-account-email {
+            color: #5f6368;
+            font-size: 0.9em;
+        }
+
+        .google-footer {
+            padding: 20px;
+            border-top: 1px solid #e8eaed;
+            text-align: center;
+        }
+
+        .google-close {
+            background: none;
+            border: 1px solid #dadce0;
+            color: #5f6368;
+            padding: 10px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.95em;
+        }
+
+        .google-close:hover {
+            background: #f8f9fa;
+        }
+    </style>
+</head>
+<body>
+    <div class="register-container">
+        <div class="register-header">
+            <h1>💰 SpendWise</h1>
+            <p>Create Your Account</p>
+        </div>
+
+        <div class="register-form">
+            <div id="alert" class="alert"></div>
+
+            <button type="button" class="btn-google" onclick="openGoogleSignIn()">
+                <svg width="20" height="20" viewBox="0 0 24 24">
+                    <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                    <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                    <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                    <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                </svg>
+                Continue with Google
+            </button>
+
+            <div class="divider">
+                <span>Or register with email</span>
+            </div>
+
+            <form id="registerForm">
+                <div class="form-group">
+                    <label for="fullName">Full Name *</label>
+                    <input 
+                        type="text" 
+                        id="fullName" 
+                        placeholder="Enter your full name" 
+                        required
+                        minlength="3"
+                    />
+                    <span class="error-message">Please enter your full name (at least 3 characters)</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address *</label>
+                    <input 
+                        type="email" 
+                        id="email" 
+                        placeholder="Enter your email" 
+                        required
+                        autocomplete="email"
+                    />
+                    <span class="error-message">Please enter a valid email address</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="password">Password *</label>
+                    <input 
+                        type="password" 
+                        id="password" 
+                        placeholder="Create a strong password" 
+                        required
+                        minlength="8"
+                    />
+                    <div class="password-strength" id="passwordStrength">
+                        <div class="bar"></div>
+                    </div>
+                    <div class="password-hint">At least 8 characters with letters and numbers</div>
+                    <span class="error-message">Password must be at least 8 characters</span>
+                </div>
+
+                <div class="form-group">
+                    <label for="confirmPassword">Confirm Password *</label>
+                    <input 
+                        type="password" 
+                        id="confirmPassword" 
+                        placeholder="Re-enter your password" 
+                        required
+                    />
+                    <span class="error-message">Passwords do not match</span>
+                </div>
+
+                <div class="checkbox-group">
+                    <input type="checkbox" id="termsAccepted" required>
+                    <label for="termsAccepted" class="terms">
+                        I agree to the <a href="#" style="color: #667eea;">Terms of Service</a> and 
+                        <a href="#" style="color: #667eea;">Privacy Policy</a>
+                    </label>
+                </div>
+
+                <button type="submit" class="btn-register" id="submitBtn">Create Account</button>
+
+                <div class="login-link">
+                    Already have an account? <a href="login.html">Sign In</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const form = document.getElementById('registerForm');
+        const fullNameInput = document.getElementById('fullName');
+        const emailInput = document.getElementById('email');
+        const passwordInput = document.getElementById('password');
+        const confirmPasswordInput = document.getElementById('confirmPassword');
+        const termsCheckbox = document.getElementById('termsAccepted');
+        const submitBtn = document.getElementById('submitBtn');
+        const passwordStrength = document.getElementById('passwordStrength');
+
+        // Password strength checker
+        passwordInput.addEventListener('input', function() {
+            const password = this.value;
+            
+            if (password.length === 0) {
+                passwordStrength.classList.remove('show', 'weak', 'medium', 'strong');
+                return;
+            }
+
+            passwordStrength.classList.add('show');
+            
+            let strength = 0;
+            if (password.length >= 8) strength++;
+            if (password.match(/[a-z]/) && password.match(/[A-Z]/)) strength++;
+            if (password.match(/[0-9]/)) strength++;
+            if (password.match(/[^a-zA-Z0-9]/)) strength++;
+
+            passwordStrength.classList.remove('weak', 'medium', 'strong');
+            if (strength <= 2) {
+                passwordStrength.classList.add('weak');
+            } else if (strength === 3) {
+                passwordStrength.classList.add('medium');
+            } else {
+                passwordStrength.classList.add('strong');
+            }
+        });
+
+        // Real-time validation
+        emailInput.addEventListener('blur', function() {
+            const email = this.value;
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            
+            if (!emailRegex.test(email)) {
+                this.classList.add('error');
+            } else {
+                this.classList.remove('error');
+                
+                // Check if email already exists
+                const users = JSON.parse(localStorage.getItem('registeredUsers') || '[]');
+                if (users.some(u => u.email === email)) {
+                    showAlert('error', '❌ This email is already registered. Please sign in instead.');
+                }
+            }
+        });
+
+        confirmPasswordInput.addEventListener('input', function() {
+            if (this.value !== passwordInput.value) {
+                this.classList.add('error');
+            } else {
+                this.classList.remove('error');
+            }
+        });
+
+        // Handle form submission
+        form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Clear previous errors
+            document.querySelectorAll('.error').forEach(el => el.classList.remove('error'));
+            
+            // Validate all fields
+            let isValid = true;
+            
+            if (fullNameInput.value.trim().length < 3) {
+                fullNameInput.classList.add('error');
+                isValid = false;
+            }
+            
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(emailInput.value)) {
+                emailInput.classList.add('error');
+                isValid = false;
+            }
+            
+            if (passwordInput.value.length < 8) {
+                passwordInput.classList.add('error');
+                isValid = false;
+            }
+            
+            if (confirmPasswordInput.value !== passwordInput.value) {
+                confirmPasswordInput.classList.add('error');
+                showAlert('error', '❌ Passwords do not match');
+                isValid = false;
+            }
+            
+            if (!termsCheckbox.checked) {
+                showAlert('error', '❌ Please accept the Terms of Service');
+                isValid = false;
+            }
+            
+            if (!isValid) {
+                return;
+            }
+            
+            // Check for duplicate email
+            const users = JSON.parse(localStorage.getItem('registeredUsers') || '[]');
+            if (users.some(u => u.email === emailInput.value)) {
+                showAlert('error', '❌ This email is already registered. Please sign in instead.');
+                emailInput.classList.add('error');
+                return;
+            }
+            
+            // Register the user
+            const newUser = {
+                name: fullNameInput.value.trim(),
+                email: emailInput.value.trim(),
+                password: passwordInput.value, // In production, this would be hashed!
+                role: 'user',
+                verified: false,
+                registeredAt: new Date().toISOString()
+            };
+            
+            users.push(newUser);
+            localStorage.setItem('registeredUsers', JSON.stringify(users));
+            
+            // Show success message
+            showAlert('success', '✅ Account created! Redirecting to email verification...');
+            submitBtn.disabled = true;
+            
+            // Redirect to email verification
+            setTimeout(() => {
+                window.location.href = 'verify-email.html?email=' + encodeURIComponent(newUser.email) + '&name=' + encodeURIComponent(newUser.name);
+            }, 1500);
+        });
+
+        function showAlert(type, message) {
+            const alert = document.getElementById('alert');
+            alert.className = `alert ${type}`;
+            alert.textContent = message;
+            alert.style.display = 'block';
+            
+            if (type === 'error') {
+                setTimeout(() => {
+                    alert.style.display = 'none';
+                }, 5000);
+            }
+        }
+
+        // Google Sign-In functionality
+        function openGoogleSignIn() {
+            document.getElementById('googleModal').classList.add('show');
+        }
+
+        function closeGoogleModal() {
+            document.getElementById('googleModal').classList.remove('show');
+        }
+
+        function signInWithGoogle(name, email, avatar) {
+            // Check if user already exists
+            const users = JSON.parse(localStorage.getItem('registeredUsers') || '[]');
+            let user = users.find(u => u.email === email);
+
+            if (!user) {
+                // Create new user from Google account
+                user = {
+                    name: name,
+                    email: email,
+                    password: 'google-oauth-' + Math.random().toString(36).substring(7),
+                    role: 'user',
+                    provider: 'google',
+                    avatar: avatar,
+                    verified: true, // Google accounts are pre-verified
+                    registeredAt: new Date().toISOString()
+                };
+                users.push(user);
+                localStorage.setItem('registeredUsers', JSON.stringify(users));
+            }
+
+            // Log the user in
+            localStorage.setItem('currentUser', JSON.stringify(user));
+            
+            closeGoogleModal();
+            showAlert('success', `✅ Welcome, ${user.name}! Redirecting to dashboard...`);
+            
+            setTimeout(() => {
+                window.location.href = 'dashboard.html';
+            }, 1500);
+        }
+
+        // Close modal when clicking outside
+        document.addEventListener('click', function(e) {
+            const modal = document.getElementById('googleModal');
+            if (e.target === modal) {
+                closeGoogleModal();
+            }
+        });
+    </script>
+
+    <!-- Google Sign-In Modal -->
+    <div id="googleModal" class="google-modal">
+        <div class="google-modal-content">
+            <div class="google-header">
+                <div class="google-logo">
+                    <svg width="48" height="48" viewBox="0 0 24 24">
+                        <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                        <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                        <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                        <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+                    </svg>
+                </div>
+                <h3>Choose an account</h3>
+                <p>to continue to SpendWise</p>
+            </div>
+
+            <div class="google-accounts">
+                <div class="google-account" onclick="signInWithGoogle('Alex Thompson', 'alex.thompson@gmail.com', 'AT')">
+                    <div class="google-avatar">AT</div>
+                    <div class="google-account-info">
+                        <div class="google-account-name">Alex Thompson</div>
+                        <div class="google-account-email">alex.thompson@gmail.com</div>
+                    </div>
+                </div>
+
+                <div class="google-account" onclick="signInWithGoogle('Emma Wilson', 'emma.wilson@gmail.com', 'EW')">
+                    <div class="google-avatar">EW</div>
+                    <div class="google-account-info">
+                        <div class="google-account-name">Emma Wilson</div>
+                        <div class="google-account-email">emma.wilson@gmail.com</div>
+                    </div>
+                </div>
+
+                <div class="google-account" onclick="signInWithGoogle('David Chen', 'david.chen@gmail.com', 'DC')">
+                    <div class="google-avatar">DC</div>
+                    <div class="google-account-info">
+                        <div class="google-account-name">David Chen</div>
+                        <div class="google-account-email">david.chen@gmail.com</div>
+                    </div>
+                </div>
+
+                <div class="google-account" onclick="signInWithGoogle('Sophie Martinez', 'sophie.martinez@gmail.com', 'SM')">
+                    <div class="google-avatar">SM</div>
+                    <div class="google-account-info">
+                        <div class="google-account-name">Sophie Martinez</div>
+                        <div class="google-account-email">sophie.martinez@gmail.com</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="google-footer">
+                <button class="google-close" onclick="closeGoogleModal()">Cancel</button>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

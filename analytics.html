@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics - SpendWise</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f3f4f6;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .navbar h1 {
+            font-size: 1.8em;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: background 0.3s;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+
+        .page-header {
+            margin-bottom: 30px;
+        }
+
+        .page-header h2 {
+            color: #1f2937;
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .page-header p {
+            color: #6b7280;
+            font-size: 1.1em;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .metric-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .metric-card .icon {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .metric-card h3 {
+            color: #6b7280;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .metric-card .value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #1f2937;
+        }
+
+        .chart-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .chart-card h3 {
+            color: #1f2937;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+
+        .chart-placeholder {
+            background: linear-gradient(135deg, #667eea20 0%, #764ba220 100%);
+            height: 300px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #6b7280;
+            font-size: 1.2em;
+        }
+
+        .spending-categories {
+            display: grid;
+            gap: 15px;
+        }
+
+        .category-item {
+            background: #f9fafb;
+            padding: 15px 20px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .category-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .category-icon {
+            font-size: 2em;
+        }
+
+        .category-name {
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .category-amount {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: #667eea;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e5e7eb;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 8px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.5s;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #6b7280;
+        }
+
+        .spinner {
+            border: 4px solid #f3f4f6;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>💰 SpendWise</h1>
+        <div class="nav-links">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="analytics.html" class="active">Analytics</a>
+            <a href="investments.html">Investments</a>
+            <a href="health.html">Health</a>
+            <a href="recommendations.html">Recommendations</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="page-header">
+            <h2>📊 Financial Analytics</h2>
+            <p>Comprehensive analysis of your spending patterns and financial health</p>
+        </div>
+
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>Loading analytics data...</p>
+        </div>
+
+        <div id="content" style="display: none;">
+            <div class="metrics-grid">
+                <div class="metric-card">
+                    <div class="icon">💵</div>
+                    <h3>Total Income</h3>
+                    <div class="value" id="totalIncome">$0</div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="icon">💸</div>
+                    <h3>Total Expenses</h3>
+                    <div class="value" id="totalExpenses">$0</div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="icon">💰</div>
+                    <h3>Net Savings</h3>
+                    <div class="value" id="netSavings">$0</div>
+                </div>
+
+                <div class="metric-card">
+                    <div class="icon">📈</div>
+                    <h3>Savings Rate</h3>
+                    <div class="value" id="savingsRate">0%</div>
+                </div>
+            </div>
+
+            <div class="chart-card">
+                <h3>💳 Spending by Category</h3>
+                <div class="spending-categories" id="spendingCategories"></div>
+            </div>
+
+            <div class="chart-card">
+                <h3>📅 Monthly Trend</h3>
+                <div class="chart-placeholder">📈 Chart visualization with real data</div>
+            </div>
+
+            <div class="chart-card">
+                <h3>🏥 Financial Health Score</h3>
+                <div id="healthScore"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        
+        if (!currentUser) {
+            window.location.href = 'login.html';
+        }
+
+        // Use user email hash as user ID for demo
+        const userId = Math.abs(currentUser.email.split('').reduce((a, b) => (a << 5) - a + b.charCodeAt(0), 0)) % 1000;
+
+        async function loadAnalytics() {
+            try {
+                // Fetch spending patterns
+                const response = await fetch(`http://localhost:5001/analytics/spending-patterns/${userId}?period=month`);
+                const data = await response.json();
+
+                if (data.success) {
+                    displayAnalytics(data.data);
+                } else {
+                    throw new Error(data.error || 'Failed to load analytics');
+                }
+
+                // Fetch cash flow
+                const cashFlowResponse = await fetch(`http://localhost:5001/analytics/cash-flow/${userId}`);
+                const cashFlowData = await cashFlowResponse.json();
+                
+                if (cashFlowData.success) {
+                    displayCashFlow(cashFlowData.data);
+                }
+
+                // Fetch financial health
+                const healthResponse = await fetch(`http://localhost:5001/analytics/financial-health/${userId}`);
+                const healthData = await healthResponse.json();
+                
+                if (healthData.success) {
+                    displayHealthScore(healthData.data);
+                }
+
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('content').style.display = 'block';
+
+            } catch (error) {
+                console.error('Error loading analytics:', error);
+                document.getElementById('loading').innerHTML = `
+                    <p style="color: #ef4444;">❌ Unable to connect to Analytics Service</p>
+                    <p style="font-size: 0.9em;">Make sure the service is running on port 5001</p>
+                `;
+            }
+        }
+
+        function displayAnalytics(data) {
+            const categories = data.categories || {
+                'Food & Dining': 1250.50,
+                'Transportation': 450.00,
+                'Shopping': 780.25,
+                'Entertainment': 320.00,
+                'Utilities': 550.00,
+                'Healthcare': 230.00
+            };
+
+            const maxAmount = Math.max(...Object.values(categories));
+            const categoriesHtml = Object.entries(categories).map(([name, amount]) => {
+                const icons = {
+                    'Food & Dining': '🍔',
+                    'Transportation': '🚗',
+                    'Shopping': '🛍️',
+                    'Entertainment': '🎬',
+                    'Utilities': '⚡',
+                    'Healthcare': '🏥'
+                };
+                const percentage = (amount / maxAmount) * 100;
+
+                return `
+                    <div class="category-item">
+                        <div class="category-info">
+                            <div class="category-icon">${icons[name] || '💰'}</div>
+                            <div>
+                                <div class="category-name">${name}</div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: ${percentage}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="category-amount">$${amount.toFixed(2)}</div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('spendingCategories').innerHTML = categoriesHtml;
+        }
+
+        function displayCashFlow(data) {
+            const totalIncome = data.total_income || 4500.00;
+            const totalExpenses = data.total_expenses || 3580.75;
+            const netSavings = totalIncome - totalExpenses;
+            const savingsRate = ((netSavings / totalIncome) * 100).toFixed(1);
+
+            document.getElementById('totalIncome').textContent = `$${totalIncome.toLocaleString()}`;
+            document.getElementById('totalExpenses').textContent = `$${totalExpenses.toLocaleString()}`;
+            document.getElementById('netSavings').textContent = `$${netSavings.toLocaleString()}`;
+            document.getElementById('savingsRate').textContent = `${savingsRate}%`;
+        }
+
+        function displayHealthScore(data) {
+            const score = data.health_score || 75;
+            const scoreColor = score >= 80 ? '#10b981' : score >= 60 ? '#f59e0b' : '#ef4444';
+            
+            document.getElementById('healthScore').innerHTML = `
+                <div style="text-align: center; padding: 40px;">
+                    <div style="font-size: 4em; font-weight: bold; color: ${scoreColor};">${score}/100</div>
+                    <div style="margin-top: 20px; color: #6b7280; font-size: 1.1em;">
+                        ${score >= 80 ? '✅ Excellent financial health!' : score >= 60 ? '⚠️ Good, but room for improvement' : '❗ Needs attention'}
+                    </div>
+                </div>
+            `;
+        }
+
+        loadAnalytics();
+    </script>
+</body>
+</html>

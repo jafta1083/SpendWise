@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Recommendations - SpendWise</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f3f4f6;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .navbar h1 {
+            font-size: 1.8em;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: background 0.3s;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+
+        .page-header {
+            margin-bottom: 30px;
+        }
+
+        .page-header h2 {
+            color: #1f2937;
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            background: white;
+            padding: 10px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .tab {
+            flex: 1;
+            padding: 15px 20px;
+            border: none;
+            background: transparent;
+            color: #6b7280;
+            font-size: 1em;
+            font-weight: 600;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .recommendations-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        .recommendation-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-left: 4px solid #667eea;
+        }
+
+        .recommendation-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 15px;
+        }
+
+        .recommendation-icon {
+            font-size: 2.5em;
+        }
+
+        .priority-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .priority-high {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .priority-medium {
+            background: #fed7aa;
+            color: #92400e;
+        }
+
+        .priority-low {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .recommendation-title {
+            font-size: 1.3em;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 12px;
+        }
+
+        .recommendation-description {
+            color: #6b7280;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .recommendation-impact {
+            background: #f9fafb;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+        }
+
+        .impact-label {
+            font-size: 0.85em;
+            color: #6b7280;
+            margin-bottom: 5px;
+        }
+
+        .impact-value {
+            font-size: 1.5em;
+            font-weight: bold;
+            color: #10b981;
+        }
+
+        .recommendation-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #6b7280;
+        }
+
+        .btn-secondary:hover {
+            background: #e5e7eb;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #6b7280;
+        }
+
+        .spinner {
+            border: 4px solid #f3f4f6;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .summary-banner {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .summary-stats {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 20px;
+        }
+
+        .summary-stat {
+            text-align: center;
+        }
+
+        .summary-stat-value {
+            font-size: 2.5em;
+            font-weight: bold;
+        }
+
+        .summary-stat-label {
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>💰 SpendWise</h1>
+        <div class="nav-links">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="analytics.html">Analytics</a>
+            <a href="investments.html">Investments</a>
+            <a href="health.html">Health</a>
+            <a href="recommendations.html" class="active">Recommendations</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="page-header">
+            <h2>💡 Personalized Recommendations</h2>
+            <p>AI-powered insights to optimize your financial and lifestyle choices</p>
+        </div>
+
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>Generating personalized recommendations...</p>
+        </div>
+
+        <div id="content" style="display: none;">
+            <div class="summary-banner">
+                <h3>Recommendation Summary</h3>
+                <div class="summary-stats">
+                    <div class="summary-stat">
+                        <div class="summary-stat-value" id="totalRecommendations">0</div>
+                        <div class="summary-stat-label">Total Recommendations</div>
+                    </div>
+                    <div class="summary-stat">
+                        <div class="summary-stat-value" id="potentialSavings">$0</div>
+                        <div class="summary-stat-label">Potential Savings</div>
+                    </div>
+                    <div class="summary-stat">
+                        <div class="summary-stat-value" id="highPriority">0</div>
+                        <div class="summary-stat-label">High Priority</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('spending')">💸 Spending</button>
+                <button class="tab" onclick="switchTab('investment')">📈 Investment</button>
+                <button class="tab" onclick="switchTab('lifestyle')">🌟 Lifestyle</button>
+            </div>
+
+            <div id="spending-content" class="tab-content active">
+                <div class="recommendations-grid" id="spendingRecommendations"></div>
+            </div>
+
+            <div id="investment-content" class="tab-content">
+                <div class="recommendations-grid" id="investmentRecommendations"></div>
+            </div>
+
+            <div id="lifestyle-content" class="tab-content">
+                <div class="recommendations-grid" id="lifestyleRecommendations"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        
+        if (!currentUser) {
+            window.location.href = 'login.html';
+        }
+
+        const userId = Math.abs(currentUser.email.split('').reduce((a, b) => (a << 5) - a + b.charCodeAt(0), 0)) % 1000;
+
+        let allRecommendations = {
+            spending: [],
+            investment: [],
+            lifestyle: []
+        };
+
+        async function loadRecommendations() {
+            try {
+                // Fetch spending recommendations
+                const spendingResponse = await fetch(`http://localhost:5002/recommendations/spending/${userId}`);
+                const spendingData = await spendingResponse.json();
+                allRecommendations.spending = spendingData.recommendations || getDefaultSpending();
+
+                // Fetch investment recommendations
+                const investmentResponse = await fetch(`http://localhost:5002/recommendations/investment/${userId}`);
+                const investmentData = await investmentResponse.json();
+                allRecommendations.investment = investmentData.recommendations || getDefaultInvestment();
+
+                // Fetch lifestyle recommendations
+                const lifestyleResponse = await fetch(`http://localhost:5002/recommendations/lifestyle/${userId}`);
+                const lifestyleData = await lifestyleResponse.json();
+                allRecommendations.lifestyle = lifestyleData.recommendations || getDefaultLifestyle();
+
+                displayAllRecommendations();
+
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('content').style.display = 'block';
+
+            } catch (error) {
+                console.error('Error loading recommendations:', error);
+                // Use default data if service unavailable
+                allRecommendations.spending = getDefaultSpending();
+                allRecommendations.investment = getDefaultInvestment();
+                allRecommendations.lifestyle = getDefaultLifestyle();
+                
+                displayAllRecommendations();
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('content').style.display = 'block';
+            }
+        }
+
+        function getDefaultSpending() {
+            return [
+                { 
+                    title: 'Reduce Dining Out Expenses',
+                    description: 'You spent $450 on dining out this month. Consider meal prepping on Sundays to save $200/month.',
+                    priority: 'high',
+                    icon: '🍽️',
+                    impact: '$200/month',
+                    action: 'View Meal Plans'
+                },
+                {
+                    title: 'Switch to Annual Subscriptions',
+                    description: 'Save 20% by switching your monthly subscriptions to annual plans. Netflix, Spotify, and others offer discounts.',
+                    priority: 'medium',
+                    icon: '📺',
+                    impact: '$80/year',
+                    action: 'Compare Plans'
+                },
+                {
+                    title: 'Cut Unused Gym Membership',
+                    description: 'Your gym membership of $60/month hasn\'t been used in 2 months. Consider canceling or switching to a pay-per-visit model.',
+                    priority: 'high',
+                    icon: '💪',
+                    impact: '$60/month',
+                    action: 'Review Options'
+                },
+                {
+                    title: 'Bundle Insurance Policies',
+                    description: 'Combine your auto and home insurance with one provider to save up to 25% on premiums.',
+                    priority: 'medium',
+                    icon: '🛡️',
+                    impact: '$300/year',
+                    action: 'Get Quotes'
+                }
+            ];
+        }
+
+        function getDefaultInvestment() {
+            return [
+                {
+                    title: 'Maximize 401(k) Employer Match',
+                    description: 'You\'re leaving $150/month in free money on the table. Increase contributions to get full employer match.',
+                    priority: 'high',
+                    icon: '💼',
+                    impact: '$1,800/year',
+                    action: 'Adjust Contribution'
+                },
+                {
+                    title: 'Open a High-Yield Savings Account',
+                    description: 'Your emergency fund is earning 0.5% APY. Move to a high-yield account earning 4.5% APY.',
+                    priority: 'medium',
+                    icon: '🏦',
+                    impact: '$400/year',
+                    action: 'Compare Rates'
+                },
+                {
+                    title: 'Rebalance Portfolio',
+                    description: 'Your portfolio has drifted from target allocation. Stocks are 5% overweight. Rebalance to reduce risk.',
+                    priority: 'low',
+                    icon: '⚖️',
+                    impact: 'Risk Reduction',
+                    action: 'Review Allocation'
+                },
+                {
+                    title: 'Consider Index Fund Investment',
+                    description: 'Low-cost index funds can reduce your investment fees by 0.5%, saving thousands over time.',
+                    priority: 'medium',
+                    icon: '📊',
+                    impact: '$500/year',
+                    action: 'Explore Funds'
+                }
+            ];
+        }
+
+        function getDefaultLifestyle() {
+            return [
+                {
+                    title: 'Join a Carpool Program',
+                    description: 'Save on gas and reduce carbon footprint by carpooling 3 days/week. Plus earn vitality points!',
+                    priority: 'medium',
+                    icon: '🚗',
+                    impact: '$100/month + 50 pts',
+                    action: 'Find Carpool'
+                },
+                {
+                    title: 'Schedule Preventive Health Checkup',
+                    description: 'It\'s been 18 months since your last checkup. Schedule now to catch issues early and earn 100 vitality points.',
+                    priority: 'high',
+                    icon: '🏥',
+                    impact: '100 vitality pts',
+                    action: 'Book Appointment'
+                },
+                {
+                    title: 'Reduce Energy Consumption',
+                    description: 'Install a smart thermostat to reduce energy bills by 15%. Typical savings: $180/year.',
+                    priority: 'low',
+                    icon: '🌡️',
+                    impact: '$180/year',
+                    action: 'Shop Thermostats'
+                },
+                {
+                    title: 'Start a Side Income Stream',
+                    description: 'Based on your skills, freelance consulting could earn you $500-1000/month working 10 hours/week.',
+                    priority: 'medium',
+                    icon: '💡',
+                    impact: '$6,000/year',
+                    action: 'Explore Opportunities'
+                }
+            ];
+        }
+
+        function displayAllRecommendations() {
+            displayRecommendations('spending', allRecommendations.spending);
+            displayRecommendations('investment', allRecommendations.investment);
+            displayRecommendations('lifestyle', allRecommendations.lifestyle);
+            updateSummary();
+        }
+
+        function displayRecommendations(type, recommendations) {
+            const containerId = `${type}Recommendations`;
+            const html = recommendations.map(rec => `
+                <div class="recommendation-card">
+                    <div class="recommendation-header">
+                        <div class="recommendation-icon">${rec.icon}</div>
+                        <span class="priority-badge priority-${rec.priority}">${rec.priority.toUpperCase()}</span>
+                    </div>
+                    <div class="recommendation-title">${rec.title}</div>
+                    <div class="recommendation-description">${rec.description}</div>
+                    <div class="recommendation-impact">
+                        <div class="impact-label">Potential Impact</div>
+                        <div class="impact-value">${rec.impact}</div>
+                    </div>
+                    <div class="recommendation-actions">
+                        <button class="action-btn btn-primary" onclick="applyRecommendation('${type}', '${rec.title}')">
+                            ${rec.action}
+                        </button>
+                        <button class="action-btn btn-secondary" onclick="dismissRecommendation('${type}', '${rec.title}')">
+                            Dismiss
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+            
+            document.getElementById(containerId).innerHTML = html;
+        }
+
+        function updateSummary() {
+            const total = allRecommendations.spending.length + 
+                         allRecommendations.investment.length + 
+                         allRecommendations.lifestyle.length;
+            
+            const highPriority = [...allRecommendations.spending, 
+                                  ...allRecommendations.investment, 
+                                  ...allRecommendations.lifestyle]
+                                .filter(r => r.priority === 'high').length;
+            
+            const savingsMatch = [...allRecommendations.spending, 
+                                  ...allRecommendations.investment]
+                                .map(r => r.impact.match(/\$(\d+)/))
+                                .filter(m => m)
+                                .map(m => parseInt(m[1]))
+                                .reduce((sum, val) => sum + val, 0);
+
+            document.getElementById('totalRecommendations').textContent = total;
+            document.getElementById('potentialSavings').textContent = `$${savingsMatch.toLocaleString()}`;
+            document.getElementById('highPriority').textContent = highPriority;
+        }
+
+        function switchTab(tabName) {
+            // Update tab buttons
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            event.target.classList.add('active');
+
+            // Update tab content
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.getElementById(`${tabName}-content`).classList.add('active');
+        }
+
+        function applyRecommendation(type, title) {
+            alert(`Applying recommendation: ${title}\n\nThis would open the relevant action page or wizard.`);
+        }
+
+        function dismissRecommendation(type, title) {
+            if (confirm(`Dismiss recommendation: ${title}?`)) {
+                const index = allRecommendations[type].findIndex(r => r.title === title);
+                if (index > -1) {
+                    allRecommendations[type].splice(index, 1);
+                    displayAllRecommendations();
+                }
+            }
+        }
+
+        loadRecommendations();
+    </script>
+</body>
+</html>

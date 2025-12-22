@@ -1,0 +1,23 @@
+FROM nginx:alpine
+
+# Copy all authentication and dashboard pages
+COPY login.html /usr/share/nginx/html/
+COPY register.html /usr/share/nginx/html/
+COPY verify-email.html /usr/share/nginx/html/
+COPY forgot-password.html /usr/share/nginx/html/
+COPY reset-password.html /usr/share/nginx/html/
+COPY dashboard.html /usr/share/nginx/html/
+COPY status.html /usr/share/nginx/html/
+
+# Copy backend integration pages
+COPY analytics.html /usr/share/nginx/html/
+COPY investments.html /usr/share/nginx/html/
+COPY health.html /usr/share/nginx/html/
+COPY recommendations.html /usr/share/nginx/html/
+
+# Copy nginx configuration
+COPY frontend/nginx-simple.conf /etc/nginx/conf.d/default.conf
+
+EXPOSE 3000
+
+CMD ["nginx", "-g", "daemon off;"]

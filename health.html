@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Health Tracking - SpendWise</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f3f4f6;
+            min-height: 100vh;
+        }
+
+        .navbar {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .navbar h1 {
+            font-size: 1.8em;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: background 0.3s;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            background: rgba(255,255,255,0.2);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 30px;
+        }
+
+        .page-header {
+            margin-bottom: 30px;
+        }
+
+        .page-header h2 {
+            color: #1f2937;
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .vitality-banner {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            padding: 40px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        .vitality-points {
+            font-size: 4em;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+
+        .vitality-level {
+            font-size: 1.5em;
+            opacity: 0.9;
+        }
+
+        .progress-bar {
+            background: rgba(255,255,255,0.3);
+            height: 20px;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+
+        .progress-fill {
+            background: white;
+            height: 100%;
+            border-radius: 10px;
+            transition: width 1s ease;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .stat-icon {
+            font-size: 2.5em;
+            margin-bottom: 15px;
+        }
+
+        .stat-label {
+            color: #6b7280;
+            font-size: 0.9em;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+            color: #1f2937;
+        }
+
+        .activities-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .activities-section h3 {
+            color: #1f2937;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+
+        .activity-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            background: #f9fafb;
+            border-radius: 10px;
+            margin-bottom: 12px;
+        }
+
+        .activity-info {
+            flex: 1;
+        }
+
+        .activity-name {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 5px;
+        }
+
+        .activity-details {
+            color: #6b7280;
+            font-size: 0.9em;
+        }
+
+        .activity-points {
+            background: #dbeafe;
+            color: #1e40af;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .goals-section {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .goal-item {
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            background: #f9fafb;
+        }
+
+        .goal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .goal-name {
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .goal-status {
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: 600;
+        }
+
+        .status-active {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-completed {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .goal-progress {
+            background: #e5e7eb;
+            height: 10px;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .goal-progress-fill {
+            background: linear-gradient(90deg, #10b981, #059669);
+            height: 100%;
+            border-radius: 5px;
+            transition: width 1s ease;
+        }
+
+        .goal-stats {
+            display: flex;
+            justify-content: space-between;
+            color: #6b7280;
+            font-size: 0.9em;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #6b7280;
+        }
+
+        .spinner {
+            border: 4px solid #f3f4f6;
+            border-top: 4px solid #10b981;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="navbar">
+        <h1>💰 SpendWise</h1>
+        <div class="nav-links">
+            <a href="dashboard.html">Dashboard</a>
+            <a href="analytics.html">Analytics</a>
+            <a href="investments.html">Investments</a>
+            <a href="health.html" class="active">Health</a>
+            <a href="recommendations.html">Recommendations</a>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="page-header">
+            <h2>🏃 Health & Wellness Tracking</h2>
+            <p>Monitor your fitness journey and earn vitality points</p>
+        </div>
+
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>Loading health data...</p>
+        </div>
+
+        <div id="content" style="display: none;">
+            <div class="vitality-banner">
+                <h3>Your Vitality Score</h3>
+                <div class="vitality-points" id="vitalityPoints">0</div>
+                <div class="vitality-level" id="vitalityLevel">Loading...</div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="vitalityProgress" style="width: 0%"></div>
+                </div>
+                <div style="margin-top: 15px; opacity: 0.9;" id="progressText">0 / 0 points to next level</div>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <div class="stat-icon">🏃</div>
+                    <div class="stat-label">Weekly Steps</div>
+                    <div class="stat-value" id="weeklySteps">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🔥</div>
+                    <div class="stat-label">Calories Burned</div>
+                    <div class="stat-value" id="caloriesBurned">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">💪</div>
+                    <div class="stat-label">Active Days</div>
+                    <div class="stat-value" id="activeDays">0</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-icon">🎯</div>
+                    <div class="stat-label">Goals Completed</div>
+                    <div class="stat-value" id="goalsCompleted">0</div>
+                </div>
+            </div>
+
+            <div class="activities-section">
+                <h3>🏋️ Recent Activities</h3>
+                <div id="activitiesList"></div>
+            </div>
+
+            <div class="goals-section">
+                <h3>🎯 Wellness Goals</h3>
+                <div id="goalsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const currentUser = JSON.parse(localStorage.getItem('currentUser'));
+        
+        if (!currentUser) {
+            window.location.href = 'login.html';
+        }
+
+        const userId = Math.abs(currentUser.email.split('').reduce((a, b) => (a << 5) - a + b.charCodeAt(0), 0)) % 1000;
+
+        async function loadHealthData() {
+            try {
+                // Fetch vitality points
+                const vitalityResponse = await fetch(`http://localhost:5003/api/health/vitality-points/${userId}`);
+                const vitalityData = await vitalityResponse.json();
+                displayVitality(vitalityData);
+
+                // Fetch fitness activities
+                const activitiesResponse = await fetch(`http://localhost:5003/api/health/fitness-activities/${userId}`);
+                const activitiesData = await activitiesResponse.json();
+                displayActivities(activitiesData);
+
+                // Fetch wellness goals
+                const goalsResponse = await fetch(`http://localhost:5003/api/health/wellness-goals/${userId}`);
+                const goalsData = await goalsResponse.json();
+                displayGoals(goalsData);
+
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('content').style.display = 'block';
+
+            } catch (error) {
+                console.error('Error loading health data:', error);
+                document.getElementById('loading').innerHTML = `
+                    <p style="color: #ef4444;">❌ Unable to connect to Health Tracking Service</p>
+                    <p style="font-size: 0.9em;">Make sure the service is running on port 5003</p>
+                `;
+            }
+        }
+
+        function displayVitality(data) {
+            const points = data.total_points || 2450;
+            const level = data.level || 'Gold';
+            const nextLevel = data.next_level || 3000;
+            const progress = (points / nextLevel) * 100;
+
+            document.getElementById('vitalityPoints').textContent = points;
+            document.getElementById('vitalityLevel').textContent = `${level} Status`;
+            document.getElementById('vitalityProgress').style.width = `${progress}%`;
+            document.getElementById('progressText').textContent = `${points} / ${nextLevel} points to ${data.next_level_name || 'Platinum'}`;
+
+            document.getElementById('weeklySteps').textContent = (data.weekly_steps || 52500).toLocaleString();
+            document.getElementById('caloriesBurned').textContent = (data.calories_burned || 3200).toLocaleString();
+            document.getElementById('activeDays').textContent = data.active_days || 5;
+            document.getElementById('goalsCompleted').textContent = data.goals_completed || 8;
+        }
+
+        function displayActivities(data) {
+            const activities = data.activities || [
+                { name: 'Morning Run', type: 'Running', duration: '45 min', distance: '5.2 km', points: 50, date: 'Today' },
+                { name: 'Gym Workout', type: 'Strength Training', duration: '60 min', points: 60, date: 'Yesterday' },
+                { name: 'Evening Walk', type: 'Walking', duration: '30 min', distance: '2.5 km', points: 30, date: 'Yesterday' },
+                { name: 'Yoga Session', type: 'Yoga', duration: '45 min', points: 40, date: '2 days ago' },
+                { name: 'Cycling', type: 'Cycling', duration: '90 min', distance: '25 km', points: 100, date: '3 days ago' }
+            ];
+
+            const activitiesHtml = activities.map(activity => `
+                <div class="activity-item">
+                    <div class="activity-info">
+                        <div class="activity-name">🏃 ${activity.name}</div>
+                        <div class="activity-details">
+                            ${activity.duration}${activity.distance ? ` • ${activity.distance}` : ''} • ${activity.date}
+                        </div>
+                    </div>
+                    <div class="activity-points">+${activity.points} pts</div>
+                </div>
+            `).join('');
+
+            document.getElementById('activitiesList').innerHTML = activitiesHtml;
+        }
+
+        function displayGoals(data) {
+            const goals = data.goals || [
+                { name: 'Walk 10,000 steps daily', current: 8500, target: 10000, status: 'active' },
+                { name: 'Exercise 5 times per week', current: 5, target: 5, status: 'completed' },
+                { name: 'Burn 2,500 calories weekly', current: 2100, target: 2500, status: 'active' },
+                { name: 'Complete 30-day yoga challenge', current: 18, target: 30, status: 'active' }
+            ];
+
+            const goalsHtml = goals.map(goal => {
+                const progress = (goal.current / goal.target) * 100;
+                return `
+                    <div class="goal-item">
+                        <div class="goal-header">
+                            <div class="goal-name">${goal.name}</div>
+                            <span class="goal-status status-${goal.status}">
+                                ${goal.status === 'completed' ? '✓ Completed' : 'In Progress'}
+                            </span>
+                        </div>
+                        <div class="goal-progress">
+                            <div class="goal-progress-fill" style="width: ${progress}%"></div>
+                        </div>
+                        <div class="goal-stats">
+                            <span>${goal.current.toLocaleString()} / ${goal.target.toLocaleString()}</span>
+                            <span>${progress.toFixed(0)}% Complete</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('goalsList').innerHTML = goalsHtml;
+        }
+
+        loadHealthData();
+    </script>
+</body>
+</html>
