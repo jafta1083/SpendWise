@@ -98,7 +98,7 @@ npm test
 
 ### Build all images
 ```bash
-docker-compose -f docker-compose.yml -f docker-compose.prod.yml build
+docker-compose build
 ```
 
 ### Push to registry

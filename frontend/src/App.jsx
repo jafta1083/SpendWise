@@ -13,15 +13,15 @@ import Login from './pages/Login'
 import Register from './pages/Register'
 
 function App() {
-  // In production, implement proper authentication
-  const isAuthenticated = true
+  const token = localStorage.getItem('spendwise_token')
+  const isAuthenticated = Boolean(token)
 
   return (
     <Box sx={{ display: 'flex', minHeight: '100vh' }}>
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/register" element={<Register />} />
-        
+
         {isAuthenticated ? (
           <Route path="/" element={<Layout />}>
             <Route index element={<Dashboard />} />

@@ -10,6 +10,8 @@ services:
       - "8761:8761"
     networks:
       - spendwise-network
+    profiles:
+      - java
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8761/actuator/health"]
       interval: 30s
@@ -29,6 +31,8 @@ services:
       - service-discovery
     networks:
       - spendwise-network
+    profiles:
+      - java
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
       interval: 30s
@@ -48,6 +52,8 @@ services:
       - service-discovery
     networks:
       - spendwise-network
+    profiles:
+      - java
 
   # Spending Service
   spending-service:
@@ -62,6 +68,8 @@ services:
       - service-discovery
     networks:
       - spendwise-network
+    profiles:
+      - java
 
   # Rewards Service
   rewards-service:
@@ -76,6 +84,8 @@ services:
       - service-discovery
     networks:
       - spendwise-network
+    profiles:
+      - java
 
   # Analytics Service (Python)
   analytics-service:
@@ -145,7 +155,10 @@ services:
     ports:
       - "3000:80"
     depends_on:
-      - api-gateway
+      - analytics-service
+      - recommendation-engine
+      - health-tracking-service
+      - investment-service
     networks:
       - spendwise-network
 

@@ -12,21 +12,16 @@
 Create a `.env` file in the root directory:
 
 ```env
-# Database
-POSTGRES_DB=spendwise
-POSTGRES_USER=admin
-POSTGRES_PASSWORD=your_secure_password
+# API URL
+VITE_API_URL=http://localhost:8080
 
-# JWT Secret
+# Shared secrets
 JWT_SECRET=your_jwt_secret_key_change_this_in_production
 
-# API URLs
-API_GATEWAY_URL=http://localhost:8080
-FRONTEND_URL=http://localhost:3000
-
-# Discovery API (if integrating with real Discovery services)
-DISCOVERY_API_KEY=your_discovery_api_key
-DISCOVERY_API_SECRET=your_discovery_api_secret
+# Optional service endpoints for local dev
+FINANCIAL_SERVICE_URL=http://localhost:8083
+ANALYTICS_SERVICE_URL=http://localhost:5001
+USER_SERVICE_URL=http://localhost:8081
 ```
 
 ### 2. Build and Deploy
@@ -49,6 +44,8 @@ docker-compose logs -f
 # Stop all services
 docker-compose down
 ```
+
+> Note: The current implementation uses H2 in-memory storage for Java services. This repo is configured for local demo use rather than a production-ready PostgreSQL or MongoDB deployment.
 
 #### Individual Service Deployment
 
