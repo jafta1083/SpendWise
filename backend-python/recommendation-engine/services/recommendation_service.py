@@ -392,3 +392,55 @@ class RecommendationService:
         }
         
         return challenges
+
+    def get_spending_recommendations(self, user_id: int) -> Dict[str, Any]:
+        """Alias for generate_spending_recommendations"""
+        return self.generate_spending_recommendations(user_id)
+
+    def get_rewards_recommendations(self, user_id: int) -> Dict[str, Any]:
+        """Get rewards recommendations"""
+        return {
+            'user_id': user_id,
+            'recommendations': [
+                {
+                    'id': 1,
+                    'title': 'Maximize Discovery Fuel Rewards',
+                    'description': 'Fill up at Engen to earn double points',
+                    'potential_points': 300
+                },
+                {
+                    'id': 2,
+                    'title': 'HealthyFood Cash Back',
+                    'description': 'Buy approved healthy food items at Woolworths',
+                    'potential_points': 200
+                }
+            ],
+            'total_potential_points': 500
+        }
+
+    def get_lifestyle_recommendations(self, user_id: int) -> Dict[str, Any]:
+        """Alias for generate_lifestyle_recommendations"""
+        return self.generate_lifestyle_recommendations(user_id)
+
+    def get_financial_goal_recommendations(self, user_id: int) -> Dict[str, Any]:
+        """Get financial goal recommendations"""
+        return {
+            'user_id': user_id,
+            'goals': [
+                {
+                    'id': 1,
+                    'title': 'Emergency Fund',
+                    'target_amount': 30000.0,
+                    'current_progress': 15000.0,
+                    'percentage': 50.0
+                },
+                {
+                    'id': 2,
+                    'title': 'Vacation Savings',
+                    'target_amount': 10000.0,
+                    'current_progress': 4000.0,
+                    'percentage': 40.0
+                }
+            ]
+        }
+
