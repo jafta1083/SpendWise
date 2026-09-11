@@ -33,6 +33,7 @@ import {
   Notifications,
   Diamond,
 } from '@mui/icons-material'
+import { useAuth } from '../../context/AuthContext'
 
 const drawerWidth = 260
 
@@ -48,6 +49,7 @@ const menuItems = [
 export default function Layout() {
   const navigate = useNavigate()
   const location = useLocation()
+  const { user, logout } = useAuth()
   const [mobileOpen, setMobileOpen] = useState(false)
   const [anchorEl, setAnchorEl] = useState(null)
   const [notificationsAnchor, setNotificationsAnchor] = useState(null)
@@ -66,10 +68,31 @@ export default function Layout() {
 
   const handleLogout = () => {
     handleMenuClose()
-    localStorage.removeItem('spendwise_token')
-    localStorage.removeItem('spendwise_user')
+    logout()
     navigate('/login')
   }
+
+  const displayName = user?.name || user?.firstName || 'John Doe'
+  const displayEmail = user?.email || 'john.doe@example.com'
+  const initials = displayName
+    .split(' ')
+    .filter(Boolean)
+    .map((n) => n[0])
+    .join('')
+    .substring(0, 2)
+    .toUpperCase() || 'JD'
+
+  const activeItem = menuItems.find((item) => item.path === location.pathname)
+  const pageTitle = activeItem?.text || 'Financial Wellness Hub'
+  const pageSubtitle = {
+    '/': 'Your complete financial picture, in one place',
+    '/analytics': 'Trends and insights tailored to your money goals',
+    '/spending': 'Stay on top of every purchase and budget',
+    '/rewards': 'Make more of your Vitality membership',
+    '/health': 'Build healthy habits for your money and wellbeing',
+    '/investments': 'Track the long-term view of your wealth',
+    '/profile': 'Manage your SpendWise account and preferences',
+  }[location.pathname] || 'Real-time multi-service financial analytics & rewards platform'
 
   const drawerContent = (
     <Box sx={{ height: '100%', display: 'flex', flexDirection: 'column', backgroundColor: '#0B0F19' }}>
@@ -116,7 +139,7 @@ export default function Layout() {
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1 }}>
             <Chip
               icon={<Diamond sx={{ fontSize: '0.9rem !important', color: '#00F2FE !important' }} />}
-              label="DIAMOND TIER"
+              label={user?.tier ? user.tier.toUpperCase() : "DIAMOND TIER"}
               size="small"
               sx={{
                 fontSize: '0.65rem',
@@ -200,14 +223,14 @@ export default function Layout() {
           }}
         >
           <Avatar sx={{ width: 36, height: 36, background: 'linear-gradient(135deg, #00F2FE 0%, #7C3AED 100%)', color: '#0B0F19', fontWeight: 800, mr: 1.5 }}>
-            JD
+            {initials}
           </Avatar>
           <Box sx={{ overflow: 'hidden' }}>
             <Typography variant="body2" sx={{ fontWeight: 700, color: '#F9FAFB', whiteSpace: 'nowrap' }}>
-              John Doe
+              {displayName}
             </Typography>
             <Typography variant="caption" sx={{ color: '#9CA3AF', display: 'block' }}>
-              john.doe@example.com
+              {displayEmail}
             </Typography>
           </Box>
         </ListItemButton>
@@ -241,15 +264,14 @@ export default function Layout() {
 
           <Box>
             <Typography variant="h6" sx={{ fontWeight: 700, color: '#F9FAFB', fontSize: { xs: '1rem', sm: '1.2rem' } }}>
-              Financial Wellness Hub
+              {pageTitle}
             </Typography>
             <Typography variant="caption" sx={{ color: '#9CA3AF', display: { xs: 'none', sm: 'block' } }}>
-              Real-time multi-service financial analytics & rewards platform
+              {pageSubtitle}
             </Typography>
           </Box>
 
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-            {/* Notification Icon */}
             <Tooltip title="Notifications">
               <IconButton onClick={handleNotificationsOpen} sx={{ color: '#9CA3AF', '&:hover': { color: '#00F2FE' } }}>
                 <Badge badgeContent={3} color="primary">
@@ -258,7 +280,6 @@ export default function Layout() {
               </IconButton>
             </Tooltip>
 
-            {/* User Profile Avatar */}
             <IconButton onClick={handleMenuOpen} sx={{ p: 0.5 }}>
               <Avatar
                 sx={{
@@ -270,11 +291,10 @@ export default function Layout() {
                   fontSize: '0.9rem',
                 }}
               >
-                JD
+                {initials}
               </Avatar>
             </IconButton>
 
-            {/* Profile Dropdown Menu */}
             <Menu
               anchorEl={anchorEl}
               open={Boolean(anchorEl)}
@@ -299,7 +319,6 @@ export default function Layout() {
               </MenuItem>
             </Menu>
 
-            {/* Notifications Menu */}
             <Menu
               anchorEl={notificationsAnchor}
               open={Boolean(notificationsAnchor)}

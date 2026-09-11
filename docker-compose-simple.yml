@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   # Service Discovery - Running on Java 21
   service-discovery:
@@ -59,7 +57,7 @@ services:
     ports:
       - "3000:80"
     volumes:
-      - ./status.html:/usr/share/nginx/html/index.html:ro
+      - ./frontend-static/status.html:/usr/share/nginx/html/index.html:ro
     networks:
       - spendwise-network
 

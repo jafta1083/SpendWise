@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
-import { useQuery } from 'react-query'
+import { useQuery, useQueryClient } from 'react-query'
+import { useNavigate } from 'react-router-dom'
 import {
   Box,
   Grid,
@@ -23,6 +24,7 @@ import {
   DialogActions,
   TextField,
   MenuItem,
+  CircularProgress,
 } from '@mui/material'
 import {
   TrendingUp,
@@ -54,30 +56,48 @@ import {
   rewardsService,
   recommendationService,
 } from '../services/api'
+import { useAuth } from '../context/AuthContext'
 
 export default function Dashboard() {
-  const userId = 1
+  const navigate = useNavigate()
+  const queryClient = useQueryClient()
+  const { user } = useAuth()
+  const userId = user?.id || 1
+
   const [openModal, setOpenModal] = useState(false)
+  const [submitting, setSubmitting] = useState(false)
   const [newTx, setNewTx] = useState({ merchant: '', category: 'Groceries', amount: '' })
 
-  const { data: totalSpending } = useQuery('totalSpending', () => spendingService.getTotalSpending(userId))
-  const { data: rewardsData } = useQuery('availableRewards', () => rewardsService.getAvailableRewards(userId))
-  const { data: healthData } = useQuery('healthScore', () => healthService.getFinancialHealthScore(userId))
-  const { data: spendingPatterns } = useQuery('spendingPatterns', () => analyticsService.getSpendingPatterns(userId))
-  const { data: categoriesData } = useQuery('spendingByCategory', () => spendingService.getSpendingByCategory(userId))
-  const { data: recommendations } = useQuery('recommendations', () => recommendationService.getSpendingRecommendations(userId))
-  const { data: transactions, refetch: refetchTx } = useQuery('transactions', () => spendingService.getTransactions(userId))
+  const { data: totalSpending } = useQuery(['totalSpending', userId], () => spendingService.getTotalSpending(userId))
+  const { data: rewardsData } = useQuery(['availableRewards', userId], () => rewardsService.getAvailableRewards(userId))
+  const { data: healthData } = useQuery(['healthScore', userId], () => healthService.getFinancialHealthScore(userId))
+  const { data: spendingPatterns } = useQuery(['spendingPatterns', userId], () => analyticsService.getSpendingPatterns(userId))
+  const { data: categoriesData } = useQuery(['spendingByCategory', userId], () => spendingService.getSpendingByCategory(userId))
+  const { data: recommendations } = useQuery(['recommendations', userId], () => recommendationService.getSpendingRecommendations(userId))
+  const { data: transactions } = useQuery(['transactions', userId], () => spendingService.getTransactions(userId))
 
   const handleAddTx = async () => {
     if (!newTx.merchant || !newTx.amount) return
-    await spendingService.createTransaction({
-      merchant: newTx.merchant,
-      category: newTx.category,
-      amount: parseFloat(newTx.amount),
-    })
-    setOpenModal(false)
-    setNewTx({ merchant: '', category: 'Groceries', amount: '' })
-    refetchTx()
+    try {
+      setSubmitting(true)
+      await spendingService.createTransaction({
+        userId,
+        merchant: newTx.merchant,
+        category: newTx.category,
+        amount: parseFloat(newTx.amount),
+      })
+      queryClient.invalidateQueries('transactions')
+      queryClient.invalidateQueries('totalSpending')
+      queryClient.invalidateQueries('spendingByCategory')
+      queryClient.invalidateQueries('spendingPatterns')
+      queryClient.invalidateQueries('availableRewards')
+      setOpenModal(false)
+      setNewTx({ merchant: '', category: 'Groceries', amount: '' })
+    } catch (err) {
+      console.error('Failed to create transaction:', err)
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   const StatCard = ({ title, value, subtitle, icon, color, change }) => (
@@ -118,7 +138,7 @@ export default function Dashboard() {
           <Typography variant="caption" sx={{ color: '#9CA3AF' }}>
             {subtitle}
           </Typography>
-          {change && (
+          {change !== undefined && (
             <Chip
               icon={change > 0 ? <ArrowUpward sx={{ fontSize: '0.8rem !important' }} /> : <ArrowDownward sx={{ fontSize: '0.8rem !important' }} />}
               label={`${Math.abs(change)}%`}
@@ -138,13 +158,15 @@ export default function Dashboard() {
     </Card>
   )
 
+  const firstName = user?.firstName || user?.name?.split(' ')[0] || 'John'
+
   return (
     <Box>
       {/* Header Banner */}
       <Box display="flex" flexDirection={{ xs: 'column', md: 'row' }} justifyContent="space-between" alignItems={{ xs: 'flex-start', md: 'center' }} mb={4} gap={2}>
         <Box>
           <Typography variant="h4" sx={{ fontWeight: 800, color: '#F9FAFB' }}>
-            Good afternoon, John 👋
+            Good afternoon, {firstName} 👋
           </Typography>
           <Typography variant="body1" sx={{ color: '#9CA3AF' }}>
             Here is your Discovery Vitality financial wellness & rewards overview for August.
@@ -173,8 +195,8 @@ export default function Dashboard() {
         <Grid item xs={12} sm={6} md={3}>
           <StatCard
             title="Monthly Spending"
-            value={`R${totalSpending?.total ? totalSpending.total.toLocaleString() : '5,455.50'}`}
-            subtitle="August 2026"
+            value={`R${totalSpending?.total ? totalSpending.total.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '5,455.50'}`}
+            subtitle={totalSpending?.month || 'August 2026'}
             icon={<AccountBalance />}
             color="0, 242, 254"
             change={totalSpending?.changeVsLastMonth || -8.4}
@@ -185,7 +207,7 @@ export default function Dashboard() {
           <StatCard
             title="Vitality Rewards Points"
             value={`${rewardsData?.vitalityPoints ? rewardsData.vitalityPoints.toLocaleString() : '18,450'} pts`}
-            subtitle="Diamond Status Tier"
+            subtitle={`${rewardsData?.tier || 'Diamond'} Status Tier`}
             icon={<EmojiEvents />}
             color="245, 158, 11"
             change={12.5}
@@ -196,7 +218,7 @@ export default function Dashboard() {
           <StatCard
             title="Financial Health Score"
             value={`${healthData?.overallScore || 88}/100`}
-            subtitle="Status: Excellent"
+            subtitle={`Status: ${healthData?.status || 'Excellent'}`}
             icon={<FitnessCenter />}
             color="16, 185, 129"
             change={3.2}
@@ -206,7 +228,7 @@ export default function Dashboard() {
         <Grid item xs={12} sm={6} md={3}>
           <StatCard
             title="Cashback Earned"
-            value={`R${rewardsData?.cashbackEarned ? rewardsData.cashbackEarned.toLocaleString() : '3,240.00'}`}
+            value={`R${rewardsData?.cashbackEarned ? rewardsData.cashbackEarned.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '3,240.00'}`}
             subtitle="Total YTD Savings"
             icon={<TrendingUp />}
             color="124, 58, 237"
@@ -358,7 +380,7 @@ export default function Dashboard() {
               <Typography variant="h6" sx={{ fontWeight: 700, color: '#F9FAFB' }}>
                 Recent Transactions
               </Typography>
-              <Button size="small" sx={{ color: '#00F2FE' }} onClick={() => window.location.href='/spending'}>
+              <Button size="small" sx={{ color: '#00F2FE', fontWeight: 700 }} onClick={() => navigate('/spending')}>
                 View All
               </Button>
             </Box>
@@ -383,7 +405,7 @@ export default function Dashboard() {
                         {tx.category}
                       </TableCell>
                       <TableCell sx={{ color: '#F9FAFB', fontWeight: 700, borderColor: 'rgba(255, 255, 255, 0.05)' }}>
-                        R{tx.amount.toFixed(2)}
+                        R{typeof tx.amount === 'number' ? tx.amount.toFixed(2) : tx.amount}
                       </TableCell>
                       <TableCell sx={{ color: '#FCD34D', fontWeight: 700, borderColor: 'rgba(255, 255, 255, 0.05)' }}>
                         +{tx.rewardsPoints} pts
@@ -436,8 +458,15 @@ export default function Dashboard() {
           />
         </DialogContent>
         <DialogActions sx={{ p: 2 }}>
-          <Button onClick={() => setOpenModal(false)} sx={{ color: '#9CA3AF' }}>Cancel</Button>
-          <Button onClick={handleAddTx} variant="contained" sx={{ backgroundColor: '#00F2FE', color: '#0B0F19', fontWeight: 800 }}>Save Transaction</Button>
+          <Button onClick={() => setOpenModal(false)} sx={{ color: '#9CA3AF' }} disabled={submitting}>Cancel</Button>
+          <Button
+            onClick={handleAddTx}
+            variant="contained"
+            disabled={submitting}
+            sx={{ backgroundColor: '#00F2FE', color: '#0B0F19', fontWeight: 800 }}
+          >
+            {submitting ? <CircularProgress size={22} sx={{ color: '#0B0F19' }} /> : 'Save Transaction'}
+          </Button>
         </DialogActions>
       </Dialog>
     </Box>

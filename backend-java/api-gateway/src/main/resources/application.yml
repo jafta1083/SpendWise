@@ -10,6 +10,21 @@ spring:
         locator:
           enabled: true
           lower-case-service-id: true
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowedOrigins:
+              - "http://localhost:3000"
+              - "http://127.0.0.1:3000"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowedHeaders:
+              - "*"
+            allowCredentials: true
       routes:
         - id: user-service
           uri: lb://user-service
@@ -23,6 +38,25 @@ spring:
           uri: lb://rewards-service
           predicates:
             - Path=/api/rewards/**
+        - id: analytics-service
+          uri: ${ANALYTICS_SERVICE_URL:http://analytics-service:5001}
+          predicates:
+            - Path=/api/analytics/**
+        - id: recommendation-engine
+          uri: ${RECOMMENDATION_ENGINE_URL:http://recommendation-engine:5002}
+          predicates:
+            - Path=/api/recommendations/**
+        - id: health-tracking-service
+          uri: ${HEALTH_TRACKING_SERVICE_URL:http://health-tracking-service:5003}
+          predicates:
+            - Path=/api/health/**
+        - id: investment-service
+          uri: ${INVESTMENT_SERVICE_URL:http://investment-service:5004}
+          predicates:
+            - Path=/api/investments/**
+
+jwt:
+  secret: ${JWT_SECRET:spendwise-super-secret-jwt-key-spendwise-platform-production-key-256bits}
 
 eureka:
   client:

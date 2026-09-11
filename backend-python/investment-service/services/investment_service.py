@@ -5,62 +5,76 @@ class InvestmentService:
     """Service for investment advisory and portfolio management"""
 
     def get_portfolio(self, user_id: int) -> Dict[str, Any]:
-        """Get user's current investment portfolio"""
-        portfolio = {
-            'total_value': 485000.00,
-            'total_invested': 420000.00,
-            'total_returns': 65000.00,
-            'return_percentage': 15.48,
+        """
+        Get user's current investment portfolio
+        Aligned with frontend contract in api.js and Investments.jsx
+        """
+        allocations = [
+            {'asset': 'Global Equity Index (S&P 500)', 'value': 112000.00, 'percentage': 45.0, 'color': '#00F2FE'},
+            {'asset': 'JSE Top 40 ETF', 'value': 74685.00, 'percentage': 30.0, 'color': '#7C3AED'},
+            {'asset': 'Government RSA Retail Bonds', 'value': 37342.50, 'percentage': 15.0, 'color': '#10B981'},
+            {'asset': 'Digital Assets (BTC/ETH)', 'value': 24922.50, 'percentage': 10.0, 'color': '#F59E0B'}
+        ]
+
+        portfolio_breakdown = {
+            'total_value': 248950.00,
+            'total_invested': 216500.00,
+            'total_returns': 32450.00,
+            'return_percentage': 15.01,
             'investments': [
                 {
-                    'name': 'Discovery Equity Fund',
+                    'name': 'Global Equity Index (S&P 500)',
+                    'type': 'ETF',
+                    'value': 112000.00,
+                    'invested': 95000.00,
+                    'returns': 17000.00,
+                    'return_percentage': 17.89,
+                    'allocation': 45.0
+                },
+                {
+                    'name': 'JSE Top 40 ETF',
                     'type': 'Mutual Fund',
-                    'value': 185000.00,
-                    'invested': 150000.00,
-                    'returns': 35000.00,
-                    'return_percentage': 23.33,
-                    'allocation': 38.14
+                    'value': 74685.00,
+                    'invested': 66000.00,
+                    'returns': 8685.00,
+                    'return_percentage': 13.16,
+                    'allocation': 30.0
                 },
                 {
-                    'name': 'Tax-Free Savings Account',
-                    'type': 'TFSA',
-                    'value': 95000.00,
-                    'invested': 90000.00,
-                    'returns': 5000.00,
-                    'return_percentage': 5.56,
-                    'allocation': 19.59
+                    'name': 'Government RSA Retail Bonds',
+                    'type': 'Fixed Income',
+                    'value': 37342.50,
+                    'invested': 34500.00,
+                    'returns': 2842.50,
+                    'return_percentage': 8.24,
+                    'allocation': 15.0
                 },
                 {
-                    'name': 'Retirement Annuity',
-                    'type': 'Retirement',
-                    'value': 155000.00,
-                    'invested': 135000.00,
-                    'returns': 20000.00,
-                    'return_percentage': 14.81,
-                    'allocation': 31.96
-                },
-                {
-                    'name': 'Emergency Fund',
-                    'type': 'Money Market',
-                    'value': 50000.00,
-                    'invested': 45000.00,
-                    'returns': 5000.00,
-                    'return_percentage': 11.11,
-                    'allocation': 10.31
+                    'name': 'Digital Assets (BTC/ETH)',
+                    'type': 'Crypto',
+                    'value': 24922.50,
+                    'invested': 21000.00,
+                    'returns': 3922.50,
+                    'return_percentage': 18.68,
+                    'allocation': 10.0
                 }
             ],
             'asset_allocation': {
-                'equities': 55,
-                'bonds': 25,
-                'cash': 15,
-                'alternative': 5
+                'equities': 75,
+                'bonds': 15,
+                'crypto': 10
             }
         }
         
         return {
             'user_id': user_id,
             'as_of_date': datetime.now().strftime('%Y-%m-%d'),
-            'portfolio': portfolio
+            'totalBalance': 248950.00,
+            'totalReturn': 32450.00,
+            'percentageReturn': '+15.01%',
+            'allocations': allocations,
+            'riskProfile': 'Balanced Growth',
+            'portfolio': portfolio_breakdown
         }
 
     def get_investment_recommendations(self, user_id: int) -> Dict[str, Any]:

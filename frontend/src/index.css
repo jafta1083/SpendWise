@@ -18,6 +18,7 @@
   --text-muted: #9CA3AF;
   --border-glass: rgba(255, 255, 255, 0.08);
   --border-glow: rgba(0, 242, 254, 0.3);
+  color-scheme: dark;
 }
 
 * {
@@ -38,6 +39,43 @@ body {
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 50%;
+  filter: blur(2px);
+}
+
+body::before {
+  width: min(38rem, 60vw);
+  height: min(38rem, 60vw);
+  top: -19rem;
+  right: -10rem;
+  background: radial-gradient(circle, rgba(0, 242, 254, 0.1), transparent 68%);
+}
+
+body::after {
+  width: min(34rem, 56vw);
+  height: min(34rem, 56vw);
+  bottom: -18rem;
+  left: 10rem;
+  background: radial-gradient(circle, rgba(124, 58, 237, 0.12), transparent 68%);
+}
+
+::selection {
+  background: rgba(0, 242, 254, 0.28);
+  color: #fff;
+}
+
+:focus-visible {
+  outline: 2px solid #00F2FE;
+  outline-offset: 3px;
 }
 
 /* Custom Scrollbar */
@@ -73,6 +111,10 @@ body {
   border-color: rgba(255, 255, 255, 0.18);
   transform: translateY(-2px);
   box-shadow: 0 12px 30px -10px rgba(0, 0, 0, 0.5);
+}
+
+.glass-card:focus-within {
+  border-color: rgba(0, 242, 254, 0.32);
 }
 
 .glass-card-interactive:hover {
@@ -155,4 +197,21 @@ body {
 
 .animate-fade-in {
   animation: fadeIn 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@media (max-width: 599px) {
+  .glass-card:hover {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
 }

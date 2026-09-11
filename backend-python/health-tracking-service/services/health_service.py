@@ -2,7 +2,7 @@ from typing import Dict, List, Any
 from datetime import datetime, timedelta
 
 class HealthService:
-    """Service for tracking health and wellness activities"""
+    """Service for tracking health, vitality fitness, and financial wellness"""
 
     def get_vitality_points(self, user_id: int) -> Dict[str, Any]:
         """Get user's Vitality points and status"""
@@ -52,8 +52,25 @@ class HealthService:
         }
 
     def get_wellness_goals(self, user_id: int) -> Dict[str, Any]:
-        """Get user's wellness goals and progress"""
-        goals = [
+        """
+        Get user's wellness goals and financial health score
+        Aligned with frontend contract in api.js and Dashboard.jsx
+        """
+        metrics = [
+            {'name': 'Emergency Fund', 'score': 92, 'label': '6 Months Saved', 'color': '#10B981'},
+            {'name': 'Debt-to-Income', 'score': 85, 'label': 'Low Debt (14%)', 'color': '#00F2FE'},
+            {'name': 'Budget Discipline', 'score': 90, 'label': 'Within Limits', 'color': '#7C3AED'},
+            {'name': 'Retirement Savings', 'score': 82, 'label': 'On Track', 'color': '#F59E0B'}
+        ]
+
+        vitality_fitness = {
+            'stepsToday': 9420,
+            'caloriesBurned': 580,
+            'workoutMinutes': 45,
+            'activeStreakDays': 14
+        }
+
+        legacy_goals = [
             {
                 'goal': 'Weekly Exercise Target',
                 'target': '150 minutes',
@@ -80,9 +97,13 @@ class HealthService:
                 'points_reward': 2000
             }
         ]
-        
+
         return {
             'user_id': user_id,
-            'goals': goals,
-            'overall_progress': 58
+            'overallScore': 88,
+            'status': 'Excellent',
+            'metrics': metrics,
+            'vitalityFitness': vitality_fitness,
+            'goals': legacy_goals,
+            'overall_progress': 88
         }

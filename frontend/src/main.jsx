@@ -66,6 +66,13 @@ const darkTheme = createTheme({
     borderRadius: 14,
   },
   components: {
+    MuiCssBaseline: {
+      styleOverrides: {
+        body: {
+          scrollbarColor: 'rgba(255, 255, 255, 0.2) #0B0F19',
+        },
+      },
+    },
     MuiPaper: {
       styleOverrides: {
         root: {
@@ -89,6 +96,9 @@ const darkTheme = createTheme({
             transform: 'translateY(-1px)',
             boxShadow: '0 6px 20px rgba(0, 242, 254, 0.25)',
           },
+          '&.Mui-disabled': {
+            color: 'rgba(249, 250, 251, 0.4)',
+          },
         },
       },
     },
@@ -99,6 +109,92 @@ const darkTheme = createTheme({
           backgroundColor: 'rgba(17, 24, 39, 0.75)',
           backdropFilter: 'blur(16px)',
           border: '1px solid rgba(255, 255, 255, 0.08)',
+        },
+      },
+    },
+    MuiTextField: {
+      defaultProps: {
+        variant: 'outlined',
+      },
+    },
+    MuiOutlinedInput: {
+      styleOverrides: {
+        root: {
+          backgroundColor: 'rgba(255, 255, 255, 0.025)',
+          borderRadius: 12,
+          transition: 'background-color 0.2s ease, box-shadow 0.2s ease',
+          '&:hover': {
+            backgroundColor: 'rgba(255, 255, 255, 0.045)',
+          },
+          '&.Mui-focused': {
+            backgroundColor: 'rgba(0, 242, 254, 0.035)',
+            boxShadow: '0 0 0 3px rgba(0, 242, 254, 0.1)',
+          },
+          '& .MuiOutlinedInput-notchedOutline': {
+            borderColor: 'rgba(255, 255, 255, 0.14)',
+          },
+          '&:hover .MuiOutlinedInput-notchedOutline': {
+            borderColor: 'rgba(255, 255, 255, 0.28)',
+          },
+          '&.Mui-focused .MuiOutlinedInput-notchedOutline': {
+            borderColor: '#00F2FE',
+          },
+        },
+      },
+    },
+    MuiInputLabel: {
+      styleOverrides: {
+        root: {
+          color: '#9CA3AF',
+          '&.Mui-focused': { color: '#00F2FE' },
+        },
+      },
+    },
+    MuiTableCell: {
+      styleOverrides: {
+        root: {
+          borderColor: 'rgba(255, 255, 255, 0.07)',
+          paddingTop: 14,
+          paddingBottom: 14,
+        },
+        head: {
+          backgroundColor: 'rgba(255, 255, 255, 0.025)',
+          whiteSpace: 'nowrap',
+        },
+      },
+    },
+    MuiTableRow: {
+      styleOverrides: {
+        root: {
+          transition: 'background-color 0.2s ease',
+          '&:hover': {
+            backgroundColor: 'rgba(255, 255, 255, 0.025)',
+          },
+        },
+      },
+    },
+    MuiDialog: {
+      styleOverrides: {
+        paper: {
+          backgroundColor: '#111827',
+          backgroundImage: 'none',
+          border: '1px solid rgba(255, 255, 255, 0.12)',
+        },
+      },
+    },
+    MuiMenu: {
+      styleOverrides: {
+        paper: {
+          backgroundImage: 'none',
+        },
+      },
+    },
+    MuiTooltip: {
+      styleOverrides: {
+        tooltip: {
+          backgroundColor: '#1F2937',
+          border: '1px solid rgba(255, 255, 255, 0.12)',
+          fontSize: '0.75rem',
         },
       },
     },

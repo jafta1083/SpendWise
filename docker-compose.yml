@@ -1,6 +1,39 @@
-version: '3.8'
-
 services:
+  # Relational Database
+  postgres:
+    image: postgres:16-alpine
+    container_name: spendwise-postgres
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=spendwise
+      - POSTGRES_PASSWORD=spendwise_secret
+      - POSTGRES_DB=spendwise_db
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./scripts/init-postgres.sql:/docker-entrypoint-initdb.d/init-postgres.sql:ro
+    networks:
+      - spendwise-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U spendwise -d spendwise_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # In-memory Cache & Rate Limiting
+  redis:
+    image: redis:7-alpine
+    container_name: spendwise-redis
+    ports:
+      - "6379:6379"
+    networks:
+      - spendwise-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   # Service Discovery
   service-discovery:
     build:
@@ -10,8 +43,6 @@ services:
       - "8761:8761"
     networks:
       - spendwise-network
-    profiles:
-      - java
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8761/actuator/health"]
       interval: 30s
@@ -31,8 +62,6 @@ services:
       - service-discovery
     networks:
       - spendwise-network
-    profiles:
-      - java
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8080/actuator/health"]
       interval: 30s
@@ -48,12 +77,16 @@ services:
       - "8081:8081"
     environment:
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://service-discovery:8761/eureka/
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/user_db
+      - SPRING_DATASOURCE_USERNAME=spendwise
+      - SPRING_DATASOURCE_PASSWORD=spendwise_secret
     depends_on:
-      - service-discovery
+      postgres:
+        condition: service_healthy
+      service-discovery:
+        condition: service_started
     networks:
       - spendwise-network
-    profiles:
-      - java
 
   # Spending Service
   spending-service:
@@ -64,12 +97,16 @@ services:
       - "8082:8082"
     environment:
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://service-discovery:8761/eureka/
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/spending_db
+      - SPRING_DATASOURCE_USERNAME=spendwise
+      - SPRING_DATASOURCE_PASSWORD=spendwise_secret
     depends_on:
-      - service-discovery
+      postgres:
+        condition: service_healthy
+      service-discovery:
+        condition: service_started
     networks:
       - spendwise-network
-    profiles:
-      - java
 
   # Rewards Service
   rewards-service:
@@ -80,12 +117,16 @@ services:
       - "8083:8083"
     environment:
       - EUREKA_CLIENT_SERVICEURL_DEFAULTZONE=http://service-discovery:8761/eureka/
+      - SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/rewards_db
+      - SPRING_DATASOURCE_USERNAME=spendwise
+      - SPRING_DATASOURCE_PASSWORD=spendwise_secret
     depends_on:
-      - service-discovery
+      postgres:
+        condition: service_healthy
+      service-discovery:
+        condition: service_started
     networks:
       - spendwise-network
-    profiles:
-      - java
 
   # Analytics Service (Python)
   analytics-service:
@@ -94,6 +135,11 @@ services:
       dockerfile: Dockerfile
     ports:
       - "5001:5001"
+    environment:
+      - SPENDING_SERVICE_URL=http://spending-service:8082
+      - API_GATEWAY_URL=http://api-gateway:8080
+    depends_on:
+      - spending-service
     networks:
       - spendwise-network
     healthcheck:
@@ -109,6 +155,11 @@ services:
       dockerfile: Dockerfile
     ports:
       - "5002:5002"
+    environment:
+      - SPENDING_SERVICE_URL=http://spending-service:8082
+      - API_GATEWAY_URL=http://api-gateway:8080
+    depends_on:
+      - spending-service
     networks:
       - spendwise-network
     healthcheck:
@@ -155,6 +206,7 @@ services:
     ports:
       - "3000:80"
     depends_on:
+      - api-gateway
       - analytics-service
       - recommendation-engine
       - health-tracking-service
