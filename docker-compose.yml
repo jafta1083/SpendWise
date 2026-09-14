@@ -41,8 +41,8 @@ services:
   # Service Discovery
   service-discovery:
     build:
-      context: ./backend-java/service-discovery
-      dockerfile: Dockerfile
+      context: ./backend-java
+      dockerfile: service-discovery/Dockerfile
     ports:
       - "8761:8761"
     networks:
@@ -56,8 +56,8 @@ services:
   # API Gateway
   api-gateway:
     build:
-      context: ./backend-java/api-gateway
-      dockerfile: Dockerfile
+      context: ./backend-java
+      dockerfile: api-gateway/Dockerfile
     ports:
       - "8080:8080"
     environment:
@@ -75,8 +75,8 @@ services:
   # User Service
   user-service:
     build:
-      context: ./backend-java/user-service
-      dockerfile: Dockerfile
+      context: ./backend-java
+      dockerfile: user-service/Dockerfile
     ports:
       - "8081:8081"
     environment:
@@ -95,8 +95,8 @@ services:
   # Spending Service
   spending-service:
     build:
-      context: ./backend-java/spending-service
-      dockerfile: Dockerfile
+      context: ./backend-java
+      dockerfile: spending-service/Dockerfile
     ports:
       - "8082:8082"
     environment:
@@ -115,8 +115,8 @@ services:
   # Rewards Service
   rewards-service:
     build:
-      context: ./backend-java/rewards-service
-      dockerfile: Dockerfile
+      context: ./backend-java
+      dockerfile: rewards-service/Dockerfile
     ports:
       - "8083:8083"
     environment:
